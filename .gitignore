@@ -1,0 +1,15 @@
+# Build outputs & generated web asset sync copy
+android-app/build/
+android-app/assets/
+tests/build/
+
+# Signing keys & APK release binaries (upload APKs via GitHub Releases)
+*.jks
+*.keystore
+*.idsig
+*.apk
+
+# OS / editor artifacts
+.DS_Store
+*.swp
+*~

@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>TV Remote</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css?v=12" />
+</head>
+<body>
+  <!-- Custom Wallpaper & Frosted Glass Backdrop Layers -->
+  <div id="custom-bg-layer" class="custom-bg-layer" aria-hidden="true"></div>
+  <div id="custom-bg-dim" class="custom-bg-dim" aria-hidden="true"></div>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+  <div class="frost-grain" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- iOS-Style Top Header -->
+    <header class="topbar">
+      <button id="device-pill" class="device-pill" type="button" aria-label="Select or pair TV">
+        <span id="status-dot" class="status-dot disconnected" aria-hidden="true"></span>
+        <span class="device-meta">
+          <span id="tv-name" class="tv-name">No TV Connected</span>
+          <span id="tv-sub" class="tv-sub">Tap to discover or pair TV</span>
+        </span>
+        <svg class="ico-sm muted-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </button>
+
+      <div class="topbar-actions">
+        <button id="btn-bt-quick" class="icon-btn hidden" type="button" aria-label="Bluetooth Remote" title="Bluetooth HID Remote">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </button>
+        <button id="btn-wol-quick" class="icon-btn" type="button" aria-label="Wake on LAN" title="Wake on LAN">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13.2 2.5L4.8 13.5h6.5l-.8 8 8.7-11h-6.6l.6-8z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button id="btn-power" class="icon-btn danger" type="button" data-key="POWER" data-hold="true" aria-label="Power" title="Power (Hold for power menu)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5v8.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M17.8 6.2a8.2 8.2 0 1 1-11.6 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Telemetry Pill Strip -->
+    <div class="status-strip" aria-live="polite">
+      <div class="telemetry-group">
+        <span class="chip" id="chip-app">
+          <svg class="chip-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2.5" y="4.5" width="19" height="12.5" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M8.5 20.5h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span id="chip-app-text">No App</span>
+        </span>
+        <span class="chip" id="chip-vol">
+          <svg class="chip-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5.5L6.5 9H3v6h3.5L11 18.5V5.5z" fill="currentColor"/>
+            <path d="M15.2 8.8a4.8 4.8 0 0 1 0 6.4M18 6.3a8.5 8.5 0 0 1 0 11.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          </svg>
+          <span id="chip-vol-text">—</span>
+        </span>
+      </div>
+
+      <button class="chip chip-ime hidden" id="btn-ime-jump" type="button" aria-label="TV text input open, tap to type">
+        <svg class="chip-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="5.5" width="20" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M6 10h2M10 10h2M14 10h2M18 10h0M8 14h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span id="ime-jump-text">Type on TV</span>
+      </button>
+
+      <button class="chip chip-action hidden" id="btn-reconnect" type="button">
+        <svg class="chip-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M21 3v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span>Reconnect</span>
+      </button>
+    </div>
+
+    <!-- Inline Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Main View Panels -->
+    <main class="panels">
+      <!-- PANEL 1: REMOTE -->
+      <section id="panel-remote" class="panel active" role="tabpanel" aria-labelledby="tab-remote">
+        <!-- Mode Switcher + Sensitivity -->
+        <div class="nav-toolbar">
+          <div class="mode-switch has-slider" role="tablist" aria-label="Navigation Mode">
+            <div class="pill-slider" aria-hidden="true"></div>
+            <button class="mode-btn active" data-nav="touchpad" type="button" role="tab" aria-selected="true">Touchpad</button>
+            <button class="mode-btn" data-nav="dpad" type="button" role="tab" aria-selected="false">Clickpad</button>
+          </div>
+
+          <div id="sens-group" class="sens-pills" role="group" aria-label="Swipe Sensitivity">
+            <button class="sens-btn" data-sens="56" type="button" aria-pressed="false">Fine</button>
+            <button class="sens-btn active" data-sens="38" type="button" aria-pressed="true">Med</button>
+            <button class="sens-btn" data-sens="24" type="button" aria-pressed="false">Fast</button>
+          </div>
+        </div>
+
+        <!-- Touchpad Mode (Apple TV Remote Frosted Squircle) -->
+        <div id="nav-touchpad" class="nav-stage">
+          <div id="touchpad" class="touchpad" aria-label="TV Gesture Touchpad">
+            <div id="touch-glow" class="touch-glow" aria-hidden="true"></div>
+            <div id="edge-flash" class="edge-flash" aria-hidden="true"></div>
+            <div class="tp-reticle" aria-hidden="true"></div>
+            <div class="touchpad-center-label">
+              <div id="tp-feedback" class="tp-title">Touchpad</div>
+              <div id="tp-sub-label" class="tp-sub">Swipe to navigate · Tap Select · 2-Finger Back</div>
+            </div>
+            <div id="scroll-strip" class="scroll-strip" role="slider" aria-label="Vertical scroll strip" aria-orientation="vertical" tabindex="0">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14l-5-5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+              <span class="scroll-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Apple TV Siri Remote Circular Clickpad Mode -->
+        <div id="nav-dpad" class="nav-stage hidden">
+          <div class="dpad-ring">
+            <button class="dpad-btn up" data-key="DPAD_UP" data-hold="true" type="button" aria-label="Up">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            </button>
+            <button class="dpad-btn left" data-key="DPAD_LEFT" data-hold="true" type="button" aria-label="Left">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            </button>
+            <button class="dpad-ok" data-key="DPAD_CENTER" data-hold="true" type="button" aria-label="Select OK">OK</button>
+            <button class="dpad-btn right" data-key="DPAD_RIGHT" data-hold="true" type="button" aria-label="Right">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            </button>
+            <button class="dpad-btn down" data-key="DPAD_DOWN" data-hold="true" type="button" aria-label="Down">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- iOS Squircle Primary Navigation Row -->
+        <div class="btn-row four-col">
+          <button class="ctrl-btn ios-squircle" data-key="BACK" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            <span>Back</span>
+          </button>
+          <button class="ctrl-btn ios-squircle" data-key="HOME" data-long-key="APP_SWITCH" type="button" title="Tap: Home, Hold: App Switcher">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.7L12 3.5l8.5 7.2V19a2 2 0 0 1-2 2h-4.2v-5.5a2.3 2.3 0 0 0-4.6 0V21H5.5a2 2 0 0 1-2-2v-8.3z" fill="currentColor"/></svg>
+            <span>Home</span>
+          </button>
+          <button class="ctrl-btn ios-squircle" data-key="SEARCH" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+            <span>Search</span>
+          </button>
+          <button class="ctrl-btn ios-squircle" data-key="MENU" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <span>Menu</span>
+          </button>
+        </div>
+
+        <!-- iOS Control Center Vertical Pill Rockers + 2x2 Squircle Grid -->
+        <div class="rocker-grid">
+          <div class="rocker ios-capsule" role="group" aria-label="Volume Controls">
+            <button class="rocker-btn" data-key="VOLUME_UP" data-hold="true" type="button" aria-label="Volume Up">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+              <span>VOL</span>
+            </button>
+            <button class="rocker-btn mid" data-key="VOLUME_MUTE" type="button" aria-label="Mute">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10.5 5.5L6.2 9H3v6h3.2l4.3 3.5V5.5z" fill="currentColor"/>
+                <path d="M20.5 9.5l-5 5M15.5 9.5l5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button class="rocker-btn" data-key="VOLUME_DOWN" data-hold="true" type="button" aria-label="Volume Down">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+
+          <div class="center-mini">
+            <button class="ctrl-btn ios-squircle" data-key="TV_INPUT" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2.5" y="5" width="19" height="14" rx="3" stroke="currentColor" stroke-width="1.9" fill="none"/>
+                <path d="M7.5 12h8M12.5 9l3 3-3 3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </svg>
+              <span>Input</span>
+            </button>
+            <button class="ctrl-btn ios-squircle" id="btn-quick-kbd" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="5.5" width="20" height="13" rx="3" stroke="currentColor" stroke-width="1.9" fill="none"/>
+                <path d="M6 9.8h1.2M10 9.8h1.2M14 9.8h1.2M18 9.8h.2M6 13.5h1.2M18 13.5h.2M9.5 13.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>Type</span>
+            </button>
+            <button class="ctrl-btn ios-squircle" data-key="INFO" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.9" fill="none"/>
+                <path d="M12 11.2v5.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                <circle cx="12" cy="7.8" r="1.2" fill="currentColor"/>
+              </svg>
+              <span>Info</span>
+            </button>
+            <button class="ctrl-btn ios-squircle" data-key="SETTINGS" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" stroke="currentColor" stroke-width="1.9" fill="none"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.74 0-1.25.4-1.51 1z" stroke="currentColor" stroke-width="1.8" fill="none"/>
+              </svg>
+              <span>Setup</span>
+            </button>
+          </div>
+
+          <div class="rocker ios-capsule" role="group" aria-label="Channel Controls">
+            <button class="rocker-btn" data-key="CHANNEL_UP" data-hold="true" type="button" aria-label="Channel Up">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+              <span>CH</span>
+            </button>
+            <button class="rocker-btn mid" data-key="GUIDE" type="button" aria-label="TV Guide">GUIDE</button>
+            <button class="rocker-btn" data-key="CHANNEL_DOWN" data-hold="true" type="button" aria-label="Channel Down">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- iOS Media Transport Strip (Filled SF-Style Icons) -->
+        <div class="media-bar" role="group" aria-label="Media Playback">
+          <button class="media-btn" data-key="MEDIA_PREVIOUS" type="button" aria-label="Previous Track">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.5 6.5L10 12l8.5 5.5V6.5z" fill="currentColor"/></svg>
+          </button>
+          <button class="media-btn" data-key="MEDIA_REWIND" data-hold="true" type="button" aria-label="Rewind">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.8L3.5 12l8 5.2V6.8zM20.5 6.8L12.5 12l8 5.2V6.8z" fill="currentColor"/></svg>
+          </button>
+          <button class="media-btn primary" data-key="MEDIA_PLAY_PAUSE" type="button" aria-label="Play or Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2L13.2 12 5 18.8V5.2z" fill="currentColor"/><rect x="15.2" y="5.5" width="2.7" height="13" rx="1.2" fill="currentColor"/><rect x="19.3" y="5.5" width="2.7" height="13" rx="1.2" fill="currentColor"/></svg>
+          </button>
+          <button class="media-btn" data-key="MEDIA_FAST_FORWARD" data-hold="true" type="button" aria-label="Fast Forward">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.8l8 5.2-8 5.2V6.8zM12.5 6.8l8 5.2-8 5.2V6.8z" fill="currentColor"/></svg>
+          </button>
+          <button class="media-btn" data-key="MEDIA_NEXT" type="button" aria-label="Next Track">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 6.5L14 12l-8.5 5.5V6.5z" fill="currentColor"/><path d="M18 6v12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+          <button class="media-btn" data-key="CAPTIONS" type="button" aria-label="Subtitles and Captions">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2.5" y="4.5" width="19" height="15" rx="3.2" stroke="currentColor" stroke-width="1.9" fill="none"/>
+              <path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M16.5 10.2a2.2 2.2 0 1 0 0 3.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANEL 2: KEYBOARD & NUMPAD -->
+      <section id="panel-keyboard" class="panel scrollable" role="tabpanel" aria-labelledby="tab-keyboard">
+        <div class="card">
+          <div class="card-head">
+            <h3>TV Keyboard &amp; Text Entry</h3>
+            <span id="ime-indicator" class="badge">Ready</span>
+          </div>
+
+          <div class="seg-toggle has-slider" role="tablist" aria-label="Typing Method">
+            <div class="pill-slider" aria-hidden="true"></div>
+            <button class="seg-btn active" data-textmode="ime" type="button" role="tab" aria-selected="true">Instant IME</button>
+            <button class="seg-btn" data-textmode="keys" type="button" role="tab" aria-selected="false">Keystrokes (YouTube)</button>
+          </div>
+
+          <label class="toggle-row" for="chk-live-type">
+            <span>Stream characters live while typing</span>
+            <input id="chk-live-type" class="ios-switch" type="checkbox" />
+          </label>
+
+          <form id="text-form" class="text-send-row">
+            <label class="sr-only" for="tv-text-input">Text to send to TV</label>
+            <input id="tv-text-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" placeholder="Type search query, URL, or password..." />
+            <button class="btn-primary" type="submit">Send</button>
+          </form>
+
+          <div class="btn-row four-col">
+            <button class="ctrl-btn compact" data-key="SPACE" type="button">Space</button>
+            <button class="ctrl-btn compact" data-key="DEL" data-hold="true" type="button">Delete</button>
+            <button class="ctrl-btn compact accent" data-key="ENTER" type="button">Enter</button>
+            <button class="ctrl-btn compact" data-key="ESCAPE" type="button">Esc</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Number Pad &amp; Color Keys</h3>
+          </div>
+          <div class="numpad">
+            <button class="num-btn" data-key="1" type="button">1</button>
+            <button class="num-btn" data-key="2" type="button">2</button>
+            <button class="num-btn" data-key="3" type="button">3</button>
+            <button class="num-btn" data-key="4" type="button">4</button>
+            <button class="num-btn" data-key="5" type="button">5</button>
+            <button class="num-btn" data-key="6" type="button">6</button>
+            <button class="num-btn" data-key="7" type="button">7</button>
+            <button class="num-btn" data-key="8" type="button">8</button>
+            <button class="num-btn" data-key="9" type="button">9</button>
+            <button class="num-btn" data-key="STAR" type="button" aria-label="Star">*</button>
+            <button class="num-btn" data-key="0" type="button">0</button>
+            <button class="num-btn" data-key="POUND" type="button" aria-label="Pound">#</button>
+          </div>
+          <div class="btn-row four-col" style="margin-top:4px">
+            <button class="color-btn red" data-key="PROG_RED" type="button">Red</button>
+            <button class="color-btn green" data-key="PROG_GREEN" type="button">Green</button>
+            <button class="color-btn yellow" data-key="PROG_YELLOW" type="button">Yellow</button>
+            <button class="color-btn blue" data-key="PROG_BLUE" type="button">Blue</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: APPS & INPUTS -->
+      <section id="panel-apps" class="panel scrollable" role="tabpanel" aria-labelledby="tab-apps">
+        <div class="card">
+          <div class="card-head">
+            <h3>HDMI &amp; TV Sources</h3>
+          </div>
+          <div class="btn-row three-col">
+            <button class="ctrl-btn compact" data-key="TV_INPUT_HDMI_1" type="button">HDMI 1</button>
+            <button class="ctrl-btn compact" data-key="TV_INPUT_HDMI_2" type="button">HDMI 2</button>
+            <button class="ctrl-btn compact" data-key="TV_INPUT_HDMI_3" type="button">HDMI 3</button>
+            <button class="ctrl-btn compact" data-key="TV_INPUT_HDMI_4" type="button">HDMI 4</button>
+            <button class="ctrl-btn compact" data-key="TV" type="button">Live TV</button>
+            <button class="ctrl-btn compact" data-key="ALL_APPS" type="button">All Apps</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>App Launcher</h3>
+          </div>
+          <div id="apps-grid" class="apps-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Add Custom App Shortcut</h3>
+          </div>
+          <form id="add-app-form" class="stack-form">
+            <label class="field-label" for="app-name">App Name</label>
+            <input id="app-name" type="text" placeholder="e.g. VLC, Stremio, Jellyfin" required />
+            <label class="field-label" for="app-link">Package ID or Deep Link</label>
+            <input id="app-link" type="text" placeholder="org.videolan.vlc or https://..." required />
+            <button class="btn-primary" type="submit">Save App Shortcut</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- PANEL 4: TOOLS & CUSTOMIZATION -->
+      <section id="panel-tools" class="panel scrollable" role="tabpanel" aria-labelledby="tab-tools">
+        <!-- Native IR Blaster Card (auto-shown only inside APK when phone has IR emitter) -->
+        <div id="ir-card" class="card hidden">
+          <div class="card-head">
+            <h3>IR Blaster Fallback</h3>
+            <span class="badge">IR Ready</span>
+          </div>
+          <div class="seg-toggle has-slider" id="ir-brand-group" role="tablist" aria-label="TV IR Brand">
+            <div class="pill-slider" aria-hidden="true"></div>
+            <button class="seg-btn active" data-ir-brand="samsung" type="button" role="tab" aria-selected="true">Samsung</button>
+            <button class="seg-btn" data-ir-brand="lg" type="button" role="tab" aria-selected="false">LG / NEC</button>
+          </div>
+          <div class="btn-row four-col">
+            <button class="ctrl-btn compact" data-ir-cmd="POWER" type="button">Power</button>
+            <button class="ctrl-btn compact" data-ir-cmd="MUTE" type="button">Mute</button>
+            <button class="ctrl-btn compact" data-ir-cmd="VOL_UP" type="button">Vol +</button>
+            <button class="ctrl-btn compact" data-ir-cmd="VOL_DOWN" type="button">Vol −</button>
+            <button class="ctrl-btn compact" data-ir-cmd="CH_UP" type="button">Ch +</button>
+            <button class="ctrl-btn compact" data-ir-cmd="CH_DOWN" type="button">Ch −</button>
+            <button class="ctrl-btn compact" data-ir-cmd="INPUT" type="button">Input</button>
+            <button class="ctrl-btn compact" data-ir-cmd="MENU" type="button">Menu</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>MeeTube Liquid Glass</h3>
+            <span id="mt-style-badge" class="badge">MeeTube</span>
+          </div>
+
+          <div class="field-label">Nav &amp; Glass Style</div>
+          <div id="mt-style-seg" class="seg-toggle has-slider three-seg" role="tablist" aria-label="MeeTube Glass Style">
+            <div class="pill-slider" aria-hidden="true"></div>
+            <button class="seg-btn active" data-mt-style="meetube" type="button" role="tab" aria-selected="true">MeeTube</button>
+            <button class="seg-btn" data-mt-style="glassy" type="button" role="tab" aria-selected="false">Glassy</button>
+            <button class="seg-btn" data-mt-style="jelly" type="button" role="tab" aria-selected="false">Jelly</button>
+          </div>
+
+          <div class="field-label">Tab Glow (NavBloom)</div>
+          <div id="mt-bloom-seg" class="seg-toggle has-slider three-seg" role="tablist" aria-label="Tab Glow">
+            <div class="pill-slider" aria-hidden="true"></div>
+            <button class="seg-btn active" data-mt-bloom="white" type="button" role="tab" aria-selected="true">White</button>
+            <button class="seg-btn" data-mt-bloom="accent" type="button" role="tab" aria-selected="false">Aura</button>
+            <button class="seg-btn" data-mt-bloom="off" type="button" role="tab" aria-selected="false">Off</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Background &amp; Frosted Glass</h3>
+            <span id="bg-mode-badge" class="badge">App Aura</span>
+          </div>
+
+          <div class="bg-presets" role="group" aria-label="Background Presets">
+            <button class="bg-preset-btn active" data-bg-mode="ambient" data-bg-preset="ambient" type="button">
+              <span class="swatch sw-ambient"></span><span>App Aura</span>
+            </button>
+            <button class="bg-preset-btn" data-bg-mode="preset" data-bg-preset="glacier" type="button">
+              <span class="swatch sw-glacier"></span><span>Glacier</span>
+            </button>
+            <button class="bg-preset-btn" data-bg-mode="preset" data-bg-preset="aurora" type="button">
+              <span class="swatch sw-aurora"></span><span>Aurora</span>
+            </button>
+            <button class="bg-preset-btn" data-bg-mode="preset" data-bg-preset="sunset" type="button">
+              <span class="swatch sw-sunset"></span><span>Sunset</span>
+            </button>
+            <button class="bg-preset-btn" data-bg-mode="preset" data-bg-preset="midnight" type="button">
+              <span class="swatch sw-midnight"></span><span>Midnight</span>
+            </button>
+            <button class="bg-preset-btn" data-bg-mode="preset" data-bg-preset="daylight" type="button">
+              <span class="swatch sw-daylight"></span><span>Light Mist</span>
+            </button>
+          </div>
+
+          <div class="color-grad-row">
+            <label class="color-pick">
+              <span class="field-label">Color 1</span>
+              <input id="bg-color-1" type="color" value="#2563eb" />
+            </label>
+            <label class="color-pick">
+              <span class="field-label">Color 2</span>
+              <input id="bg-color-2" type="color" value="#06b6d4" />
+            </label>
+            <button id="btn-apply-gradient" class="btn-secondary" type="button">Use Colors</button>
+          </div>
+
+          <div class="btn-row two-col">
+            <button id="btn-upload-bg" class="btn-primary" type="button">Upload Photo</button>
+            <button id="btn-clear-bg" class="btn-secondary" type="button">Reset Default</button>
+          </div>
+          <input id="bg-file-input" type="file" accept="image/*" class="hidden" />
+
+          <form id="bg-url-form" class="text-send-row">
+            <label class="sr-only" for="bg-url-input">Wallpaper image URL</label>
+            <input id="bg-url-input" type="text" placeholder="Or paste image URL (https://...)" />
+            <button class="btn-secondary" type="submit">Set URL</button>
+          </form>
+
+          <div class="slider-group">
+            <label class="range-row" for="rng-bg-blur">
+              <span>Wallpaper Blur</span>
+              <span id="val-bg-blur" class="range-val">14px</span>
+            </label>
+            <input id="rng-bg-blur" class="ios-range" type="range" min="0" max="36" value="14" />
+
+            <label class="range-row" for="rng-bg-dim">
+              <span>Background Dim</span>
+              <span id="val-bg-dim" class="range-val">24%</span>
+            </label>
+            <input id="rng-bg-dim" class="ios-range" type="range" min="0" max="75" value="24" />
+
+            <label class="range-row" for="rng-frost">
+              <span>Glass Frost</span>
+              <span id="val-frost" class="range-val">8px</span>
+            </label>
+            <input id="rng-frost" class="ios-range" type="range" min="2" max="30" value="8" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Quick Macros</h3>
+          </div>
+          <div id="macros-list" class="macros-list"></div>
+          <form id="add-macro-form" class="stack-form" style="margin-top:4px">
+            <label class="field-label" for="macro-name">New Macro Name</label>
+            <input id="macro-name" type="text" placeholder="e.g. Night Mode" required />
+            <label class="field-label" for="macro-steps">Steps (key, wait ms, launch)</label>
+            <input id="macro-steps" type="text" placeholder="key:HOME, wait:400, launch:com.google.android.youtube.tv" required />
+            <button class="btn-secondary" type="submit">Add Macro</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Active TV Settings &amp; Wake-on-LAN</h3>
+          </div>
+          <form id="device-settings-form" class="stack-form">
+            <label class="field-label" for="cfg-name">TV Name</label>
+            <input id="cfg-name" type="text" placeholder="Friendly TV Name" />
+            <label class="field-label" for="cfg-mac">TV MAC Address (Wake-on-LAN)</label>
+            <input id="cfg-mac" type="text" placeholder="AA:BB:CC:DD:EE:FF" />
+            <label class="toggle-row" for="cfg-ime">
+              <span>Enable IME Text Sync (turn off if TV pops keyboard banner)</span>
+              <input id="cfg-ime" class="ios-switch" type="checkbox" checked />
+            </label>
+            <div class="btn-row two-col">
+              <button class="btn-primary" type="submit">Save Settings</button>
+              <button id="btn-wol-send" class="btn-secondary" type="button">Send Wake-on-LAN</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Raw Keycode Tester</h3>
+          </div>
+          <form id="raw-key-form" class="text-send-row">
+            <label class="sr-only" for="raw-key-input">Raw Android keycode</label>
+            <input id="raw-key-input" type="text" placeholder="e.g. TV_POWER, SLEEP, WAKEUP, 224" />
+            <button class="btn-secondary" type="submit">Send</button>
+          </form>
+        </div>
+
+        <div id="transport-note" class="card muted-note">
+          <strong>Wi-Fi Mode:</strong> Connected via Android TV Remote v2 on your local Wi-Fi.
+        </div>
+      </section>
+    </main>
+
+    <!-- MeeTube Floating Liquid Glass Capsule Tab Bar + Magnifying Refraction NavLens -->
+    <div id="tabbar-wrap" class="tabbar-wrap">
+      <nav class="tabbar style-meetube" role="tablist" aria-label="Remote Sections">
+        <div id="nav-bloom" class="nav-bloom" aria-hidden="true"></div>
+        <div id="nav-rest-pill" class="nav-rest-pill" aria-hidden="true"></div>
+        <div id="tab-slider" class="tab-slider hidden" aria-hidden="true"></div>
+        <button id="tab-remote" class="tab-btn active" data-tab="remote" type="button" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="7" y="2.2" width="10" height="19.6" rx="3.4" stroke="currentColor" stroke-width="1.9" fill="none"/>
+            <circle cx="12" cy="8.2" r="2.3" fill="currentColor"/>
+            <circle cx="10.2" cy="14" r="1" fill="currentColor"/>
+            <circle cx="13.8" cy="14" r="1" fill="currentColor"/>
+            <circle cx="10.2" cy="17.2" r="1" fill="currentColor"/>
+            <circle cx="13.8" cy="17.2" r="1" fill="currentColor"/>
+          </svg>
+          <span>Remote</span>
+        </button>
+        <button id="tab-keyboard" class="tab-btn" data-tab="keyboard" type="button" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2.2" y="5" width="19.6" height="14" rx="3.2" stroke="currentColor" stroke-width="1.9" fill="none"/>
+            <path d="M6 9.5h1.2M10 9.5h1.2M14 9.5h1.2M18 9.5h.2M6 13h1.2M10 13h1.2M14 13h1.2M18 13h.2M8.5 16.2h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>Keyboard</span>
+        </button>
+        <button id="tab-apps" class="tab-btn" data-tab="apps" type="button" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2.4" fill="currentColor" opacity="0.9"/>
+            <rect x="13" y="3" width="8" height="8" rx="2.4" fill="currentColor" opacity="0.9"/>
+            <rect x="3" y="13" width="8" height="8" rx="2.4" fill="currentColor" opacity="0.9"/>
+            <rect x="13" y="13" width="8" height="8" rx="2.4" fill="currentColor" opacity="0.9"/>
+          </svg>
+          <span>Apps</span>
+        </button>
+        <button id="tab-tools" class="tab-btn" data-tab="tools" type="button" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 20.5v-7M4.5 9.5v-6M12 20.5v-9M12 7.5v-4M19.5 20.5v-5M19.5 11.5v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="4.5" cy="11.5" r="2" fill="currentColor"/>
+            <circle cx="12" cy="9.5" r="2" fill="currentColor"/>
+            <circle cx="19.5" cy="13.5" r="2" fill="currentColor"/>
+          </svg>
+          <span>Tools</span>
+        </button>
+      </nav>
+
+      <div id="nav-lens" class="nav-lens" aria-hidden="true">
+        <div class="nav-lens-backdrop"></div>
+        <div id="nav-lens-mirror" class="nav-lens-mirror"></div>
+        <div class="nav-lens-chroma chroma-warm"></div>
+        <div class="nav-lens-chroma chroma-cool"></div>
+        <div class="nav-lens-glint"></div>
+        <div class="nav-lens-rim"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Device Discovery, Bluetooth HID & Pairing Modal -->
+  <div id="device-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-title">Connect TV</h2>
+        <button id="close-modal" class="icon-btn compact-ico" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Native APK Transport Mode Switch (hidden in browser mode) -->
+        <div id="transport-switcher" class="seg-toggle has-slider hidden" style="margin-bottom:14px" role="tablist" aria-label="Connection Transport">
+          <div class="pill-slider" aria-hidden="true"></div>
+          <button class="seg-btn active" data-transport="wifi" type="button" role="tab" aria-selected="true">Wi-Fi (Android TV)</button>
+          <button class="seg-btn" data-transport="bt" type="button" role="tab" aria-selected="false">Bluetooth HID</button>
+        </div>
+
+        <div id="modal-wifi-pane">
+          <div class="section-label">Paired Wi-Fi TVs</div>
+          <div id="saved-devices-list" class="device-list"></div>
+
+          <div class="section-label" style="margin-top:16px">Discover TVs on Wi-Fi</div>
+          <div class="btn-row two-col">
+            <button id="btn-scan-mdns" class="btn-secondary" type="button">Quick Scan</button>
+            <button id="btn-scan-deep" class="btn-secondary" type="button">Deep Subnet Scan</button>
+          </div>
+          <div id="discovered-list" class="device-list" style="margin-top:8px"></div>
+
+          <div class="section-label" style="margin-top:16px">Pair by IP Address</div>
+          <form id="pair-start-form" class="text-send-row">
+            <label class="sr-only" for="pair-host-input">TV IP address</label>
+            <input id="pair-host-input" type="text" inputmode="decimal" placeholder="TV IP (e.g. 192.168.0.106)" required />
+            <button id="btn-pair-start" class="btn-primary" type="submit">Pair</button>
+          </form>
+
+          <div id="pin-box" class="pin-box hidden">
+            <div id="pin-prompt-label" class="pin-prompt">Enter the 6-character code shown on your TV screen:</div>
+            <form id="pair-finish-form" class="text-send-row">
+              <label class="sr-only" for="pair-pin-input">6-character hex pairing code</label>
+              <input id="pair-pin-input" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="A1B2C3" required />
+              <button id="btn-pair-finish" class="btn-primary" type="submit">Verify PIN</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bluetooth HID Pane (APK only) -->
+        <div id="modal-bt-pane" class="hidden">
+          <div class="section-label">Bluetooth Mouse, Keyboard &amp; Remote (Android 9+)</div>
+          <div class="muted-note" style="margin-bottom:10px">
+            Pairs your phone as a standard Bluetooth remote + live mouse cursor + keyboard. Pair once in your TV's Bluetooth menu, then tap Connect below.
+          </div>
+          <div class="btn-row two-col" style="margin-bottom:12px">
+            <button id="btn-bt-discoverable" class="btn-primary" type="button">Make Discoverable</button>
+            <button id="btn-bt-refresh" class="btn-secondary" type="button">Refresh Paired</button>
+          </div>
+          <div id="bt-devices-list" class="device-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=14"></script>
+</body>
+</html>
