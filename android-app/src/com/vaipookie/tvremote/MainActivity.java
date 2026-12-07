@@ -548,7 +548,7 @@ public final class MainActivity extends Activity {
         addGridBtn(navRow, "Home", LiquidViews.LiquidButton.ICON_HOME, "HOME", false, "APP_SWITCH", 20f, dp(8), false);
         addGridBtn(navRow, "Search", LiquidViews.LiquidButton.ICON_SEARCH, "SEARCH", false, null, 20f, dp(8), false);
         addGridBtn(navRow, "Menu", LiquidViews.LiquidButton.ICON_MENU, "MENU", false, null, 20f, dp(8), false);
-        page.addView(navRow, lpMatchHeight(dp(54), 0, 0, 0, dp(8)));
+        page.addView(navRow, lpMatchHeight(dp(50), 0, 0, 0, dp(8)));
 
         // Rocker Grid (VOL | 2x2 | CH)
         LinearLayout rockerGrid = new LinearLayout(this);
@@ -597,7 +597,7 @@ public final class MainActivity extends Activity {
         chRocker.addView(makeRockerBtn("", LiquidViews.LiquidButton.ICON_CH_DOWN, "CHANNEL_DOWN", true), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         rockerGrid.addView(chRocker, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.76f));
 
-        page.addView(rockerGrid, lpMatchHeight(dp(152), 0, 0, 0, dp(8)));
+        page.addView(rockerGrid, lpMatchHeight(dp(140), 0, 0, 0, dp(8)));
 
         // Media Bar
         LinearLayout mediaBar = new LinearLayout(this);
@@ -608,14 +608,13 @@ public final class MainActivity extends Activity {
         addMediaBtn(mediaBar, LiquidViews.LiquidButton.ICON_FF, "MEDIA_FAST_FORWARD", true, false, 1f, dp(6));
         addMediaBtn(mediaBar, LiquidViews.LiquidButton.ICON_NEXT, "MEDIA_NEXT", false, false, 1f, dp(6));
         addMediaBtn(mediaBar, LiquidViews.LiquidButton.ICON_CC, "CAPTIONS", false, false, 0.95f, dp(6));
-        page.addView(mediaBar, lpMatchHeight(dp(48), 0, 0, 0, 0));
+        page.addView(mediaBar, lpMatchHeight(dp(46), 0, 0, 0, 0));
 
         return page;
     }
 
     private View buildKeyboardPage() {
-        ScrollView sv = new ScrollView(this);
-        sv.setVerticalScrollBarEnabled(false);
+        ScrollView sv = makeGlassScrollView();
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
 
@@ -639,7 +638,7 @@ public final class MainActivity extends Activity {
         liveRow.setGravity(Gravity.CENTER_VERTICAL);
         liveRow.addView(makeText("Stream characters live while typing", 13f, false, 0xCCFFFFFF),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        chkLiveType = new Switch(this);
+        chkLiveType = makeGlassSwitch();
         liveRow.addView(chkLiveType);
         kbdCard.addView(liveRow, lpMatchWrap(0, 0, 0, dp(10)));
 
@@ -766,8 +765,7 @@ public final class MainActivity extends Activity {
     }
 
     private View buildAppsPage() {
-        ScrollView sv = new ScrollView(this);
-        sv.setVerticalScrollBarEnabled(false);
+        ScrollView sv = makeGlassScrollView();
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
 
@@ -822,8 +820,7 @@ public final class MainActivity extends Activity {
     }
 
     private View buildToolsPage() {
-        ScrollView sv = new ScrollView(this);
-        sv.setVerticalScrollBarEnabled(false);
+        ScrollView sv = makeGlassScrollView();
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
 
@@ -1013,7 +1010,7 @@ public final class MainActivity extends Activity {
         imeRow.setGravity(Gravity.CENTER_VERTICAL);
         imeRow.addView(makeText("Enable IME Text Sync", 13f, false, 0xCCFFFFFF),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        cfgImeSwitch = new Switch(this);
+        cfgImeSwitch = makeGlassSwitch();
         cfgImeSwitch.setChecked(true);
         imeRow.addView(cfgImeSwitch);
 
@@ -1088,6 +1085,7 @@ public final class MainActivity extends Activity {
         irCard.setVisibility(irManager.hasEmitter() ? View.VISIBLE : View.GONE);
 
         boolean usingBt = "bt".equals(currentTransport);
+        btnBtQuick.setActiveAccent(usingBt || bt.optBoolean("connected", false));
         touchpadView.setBtMode(usingBt);
         transportNoteView.setText(usingBt
                 ? "Bluetooth HID Mode: Acting as a native Bluetooth mouse, keyboard, and remote."
@@ -1289,8 +1287,8 @@ public final class MainActivity extends Activity {
     private void syncDeviceSettingsForm() {
         JSONObject dev = store.getDevice(store.getActiveHost());
         if (dev == null) return;
-        cfgNameInput.setText(dev.optString("name", ""));
-        cfgMacInput.setText(dev.optString("mac", ""));
+        if (!cfgNameInput.hasFocus()) cfgNameInput.setText(dev.optString("name", ""));
+        if (!cfgMacInput.hasFocus()) cfgMacInput.setText(dev.optString("mac", ""));
         cfgImeSwitch.setChecked(dev.optBoolean("enable_ime", true));
     }
 
@@ -1329,9 +1327,17 @@ public final class MainActivity extends Activity {
             win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             win.setGravity(Gravity.BOTTOM);
             win.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            win.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
 
-        LiquidViews.LiquidCardLayout sheet = new LiquidViews.LiquidCardLayout(this, glassEngine, 24f);
+        LinearLayout sheet = new LinearLayout(this);
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable sheetBg = new GradientDrawable();
+        sheetBg.setShape(GradientDrawable.RECTANGLE);
+        sheetBg.setCornerRadius(dp(24));
+        sheetBg.setColor(0xEB0B1220);
+        sheetBg.setStroke(dp(1), 0x4DFFFFFF);
+        sheet.setBackground(sheetBg);
         sheet.setPadding(dp(16), dp(14), dp(16), dp(22));
 
         LinearLayout hdr = new LinearLayout(this);
@@ -1470,7 +1476,8 @@ public final class MainActivity extends Activity {
         body.addView(modalBtPane);
 
         sv.addView(body);
-        sheet.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(460)));
+        int maxH = Math.min(dp(500), Math.round(getResources().getDisplayMetrics().heightPixels * 0.72f));
+        sheet.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, maxH));
         connectDialog.setContentView(sheet);
         connectDialog.setOnDismissListener(d -> hidePinBox(true));
     }
@@ -2287,8 +2294,40 @@ public final class MainActivity extends Activity {
     private LiquidViews.LiquidButton makeRockerBtn(String label, int icon, String key, boolean hold) {
         LiquidViews.LiquidButton b = new LiquidViews.LiquidButton(this, glassEngine);
         b.configure(label, icon, 0f, false, false);
+        b.setRockerMode(true);
         bindKeyAction(b, key, hold, null);
         return b;
+    }
+
+    private ScrollView makeGlassScrollView() {
+        ScrollView sv = new ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> invalidateGlassTree(sv));
+        return sv;
+    }
+
+    private void invalidateGlassTree(View v) {
+        if (v instanceof LiquidViews.LiquidCardLayout
+                || v instanceof LiquidViews.LiquidButton
+                || v instanceof LiquidViews.LiquidSegmentedControl) {
+            v.invalidate();
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                invalidateGlassTree(vg.getChildAt(i));
+            }
+        }
+    }
+
+    private Switch makeGlassSwitch() {
+        Switch sw = new Switch(this);
+        sw.setThumbTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+        sw.setTrackTintList(new android.content.res.ColorStateList(
+                new int[][]{{android.R.attr.state_checked}, {}},
+                new int[]{0xCC38BDF8, 0x44FFFFFF}
+        ));
+        return sw;
     }
 
     private View makeDivider() {
@@ -2365,6 +2404,9 @@ public final class MainActivity extends Activity {
         SeekBar sb = new SeekBar(this);
         sb.setMax(max);
         sb.setProgress(val);
+        sb.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF7DD3FC));
+        sb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x44FFFFFF));
+        sb.setThumbTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (fromUser) cb.onVal(progress);

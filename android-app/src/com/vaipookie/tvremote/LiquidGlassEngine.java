@@ -37,11 +37,10 @@ public final class LiquidGlassEngine {
         void onBackdropUpdated();
     }
 
-    // AGSL shader for optical edge refraction + specular fresnel rim (API 33+)
+    // AGSL shader for optical edge refraction, chromatic dispersion + specular fresnel rim (API 33+)
     private static final String LIQUID_GLASS_AGSL =
             "uniform shader backdrop;\n" +
             "uniform float2 size;\n" +
-            "uniform float2 offset;\n" +
             "uniform float radius;\n" +
             "uniform float refractPx;\n" +
             "uniform float4 tintColor;\n" +
@@ -54,14 +53,19 @@ public final class LiquidGlassEngine {
             "  float2 p = fragCoord - halfSize;\n" +
             "  float r = min(radius, min(halfSize.x, halfSize.y));\n" +
             "  float d = sdRoundRect(p, halfSize, r);\n" +
-            "  float rimZone = smoothstep(-20.0, 0.0, d);\n" +
+            "  float rimZone = smoothstep(-28.0, 0.0, d);\n" +
             "  float2 dir = length(p) > 0.001 ? normalize(p) : float2(0.0);\n" +
-            "  float2 samplePos = fragCoord + offset - dir * (rimZone * refractPx);\n" +
-            "  half4 bg = backdrop.eval(samplePos);\n" +
-            "  half3 tinted = mix(bg.rgb, half3(tintColor.rgb), half(tintColor.a));\n" +
-            "  float diag = clamp(0.5 - 0.5 * (p.x / max(halfSize.x, 1.0) * 0.65 + p.y / max(halfSize.y, 1.0) * 0.65), 0.0, 1.0);\n" +
-            "  float edgeSheen = smoothstep(-3.0, -0.5, d) * (0.14 + 0.24 * diag);\n" +
-            "  tinted += half3(edgeSheen);\n" +
+            "  float2 samplePos = fragCoord - dir * (rimZone * refractPx);\n" +
+            "  float2 disp = dir * (rimZone * refractPx * 0.22);\n" +
+            "  half4 bgR = backdrop.eval(samplePos + disp);\n" +
+            "  half4 bgG = backdrop.eval(samplePos);\n" +
+            "  half4 bgB = backdrop.eval(samplePos - disp);\n" +
+            "  half3 bg = half3(bgR.r, bgG.g, bgB.b);\n" +
+            "  half3 tinted = mix(bg, half3(tintColor.rgb), half(tintColor.a));\n" +
+            "  float diag = clamp(0.5 - 0.5 * (p.x / max(halfSize.x, 1.0) * 0.7 + p.y / max(halfSize.y, 1.0) * 0.7), 0.0, 1.0);\n" +
+            "  float topGlow = clamp(1.0 - (fragCoord.y / max(size.y, 1.0)) * 2.2, 0.0, 1.0) * 0.06;\n" +
+            "  float edgeSheen = smoothstep(-4.0, -0.4, d) * (0.10 + 0.22 * diag);\n" +
+            "  tinted += half3(edgeSheen + topGlow);\n" +
             "  return half4(tinted, 1.0);\n" +
             "}\n";
 
@@ -84,6 +88,18 @@ public final class LiquidGlassEngine {
     private String navBloom = "white";     // white | accent | off
     private String tvStatus = "disconnected";
     private String currentApp = "";
+
+    private RuntimeShader cachedGlassShader;
+    private boolean shaderCompileFailed = false;
+    private final Matrix shaderMatrix = new Matrix();
+    private final RectF glassRect = new RectF();
+    private final RectF rimRect = new RectF();
+    private final Path clipPath = new Path();
+    private final Paint glassPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fallbackBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint tintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public LiquidGlassEngine(Context context) {
         this.context = context.getApplicationContext();
@@ -179,88 +195,84 @@ public final class LiquidGlassEngine {
             tintAlpha = Math.max(tintAlpha, 0.20f);
         }
 
-        RectF rect = new RectF(0, 0, width, height);
-        Path clip = new Path();
-        clip.addRoundRect(rect, radiusPx, radiusPx, Path.Direction.CW);
+        glassRect.set(0, 0, width, height);
+        clipPath.reset();
+        clipPath.addRoundRect(glassRect, radiusPx, radiusPx, Path.Direction.CW);
 
         int save = canvas.save();
-        canvas.clipPath(clip);
+        canvas.clipPath(clipPath);
 
         if (blurredShader != null && blurredBackdrop != null) {
-            Matrix m = new Matrix();
-            m.setScale(scaleFactor, scaleFactor);
-            m.postTranslate(-winX, -winY);
-            blurredShader.setLocalMatrix(m);
+            shaderMatrix.setScale(scaleFactor, scaleFactor);
+            shaderMatrix.postTranslate(-winX, -winY);
+            blurredShader.setLocalMatrix(shaderMatrix);
 
-            if (Build.VERSION.SDK_INT >= 33) {
+            if (Build.VERSION.SDK_INT >= 33 && !shaderCompileFailed) {
                 try {
-                    RuntimeShader shader = new RuntimeShader(LIQUID_GLASS_AGSL);
-                    shader.setInputShader("backdrop", blurredShader);
-                    shader.setFloatUniform("size", width, height);
-                    shader.setFloatUniform("offset", (float) winX, (float) winY);
-                    shader.setFloatUniform("radius", radiusPx);
-                    float refract = "glassy".equals(glassStyle) ? dp(7f) : "jelly".equals(glassStyle) ? dp(3f) : dp(5f);
-                    shader.setFloatUniform("refractPx", refract);
-                    shader.setFloatUniform(
+                    if (cachedGlassShader == null) {
+                        cachedGlassShader = new RuntimeShader(LIQUID_GLASS_AGSL);
+                    }
+                    cachedGlassShader.setInputShader("backdrop", blurredShader);
+                    cachedGlassShader.setFloatUniform("size", width, height);
+                    cachedGlassShader.setFloatUniform("radius", radiusPx);
+                    float refract = "glassy".equals(glassStyle) ? dp(8.5f) : "jelly".equals(glassStyle) ? dp(4.5f) : dp(6.0f);
+                    cachedGlassShader.setFloatUniform("refractPx", refract);
+                    cachedGlassShader.setFloatUniform(
                             "tintColor",
                             Color.red(fillColor) / 255f,
                             Color.green(fillColor) / 255f,
                             Color.blue(fillColor) / 255f,
                             Math.min(0.85f, tintAlpha)
                     );
-                    Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    p.setShader(shader);
-                    canvas.drawRect(rect, p);
+                    glassPaint.setShader(cachedGlassShader);
+                    canvas.drawRect(glassRect, glassPaint);
                     canvas.restoreToCount(save);
-                    drawSpecularRim(canvas, rect, radiusPx);
+                    drawSpecularRim(canvas, glassRect, radiusPx);
                     return;
                 } catch (Throwable ignored) {
+                    shaderCompileFailed = true;
                 }
             }
 
-            Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-            bgPaint.setShader(blurredShader);
-            canvas.drawRect(rect, bgPaint);
+            fallbackBgPaint.setShader(blurredShader);
+            canvas.drawRect(glassRect, fallbackBgPaint);
         }
 
-        Paint tintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         tintPaint.setColor(Color.argb(
                 Math.min(240, Math.round(Math.min(0.85f, tintAlpha) * 255f)),
                 Color.red(fillColor),
                 Color.green(fillColor),
                 Color.blue(fillColor)
         ));
-        canvas.drawRect(rect, tintPaint);
+        canvas.drawRect(glassRect, tintPaint);
 
         // Soft top-to-bottom luminous sheen inside the glass
-        Paint sheen = new Paint(Paint.ANTI_ALIAS_FLAG);
-        sheen.setShader(new LinearGradient(
+        sheenPaint.setShader(new LinearGradient(
                 0, 0, 0, height,
                 Color.argb("glassy".equals(glassStyle) ? 38 : 26, 255, 255, 255),
                 Color.argb(4, 255, 255, 255),
                 Shader.TileMode.CLAMP
         ));
-        canvas.drawRect(rect, sheen);
+        canvas.drawRect(glassRect, sheenPaint);
         canvas.restoreToCount(save);
 
-        drawSpecularRim(canvas, rect, radiusPx);
+        drawSpecularRim(canvas, glassRect, radiusPx);
     }
 
     private void drawSpecularRim(Canvas canvas, RectF rect, float radiusPx) {
         float stroke = dp(1.0f);
-        RectF rimRect = new RectF(
+        rimRect.set(
                 rect.left + stroke * 0.5f,
                 rect.top + stroke * 0.5f,
                 rect.right - stroke * 0.5f,
                 rect.bottom - stroke * 0.5f
         );
-        Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
-        rim.setStyle(Paint.Style.STROKE);
-        rim.setStrokeWidth(stroke);
-        int hi = "glassy".equals(glassStyle) ? 125 : 95;
-        int mid = 18;
-        int lo = "glassy".equals(glassStyle) ? 85 : 64;
-        rim.setShader(new LinearGradient(
+        rimPaint.setStyle(Paint.Style.STROKE);
+        rimPaint.setStrokeWidth(stroke);
+        int hi = "glassy".equals(glassStyle) ? 130 : 100;
+        int mid = 20;
+        int lo = "glassy".equals(glassStyle) ? 90 : 68;
+        rimPaint.setShader(new LinearGradient(
                 0, 0, rect.width(), rect.height(),
                 new int[]{
                         Color.argb(hi, 255, 255, 255),
@@ -270,7 +282,7 @@ public final class LiquidGlassEngine {
                 new float[]{0f, 0.5f, 1f},
                 Shader.TileMode.CLAMP
         ));
-        canvas.drawRoundRect(rimRect, radiusPx, radiusPx, rim);
+        canvas.drawRoundRect(rimRect, radiusPx, radiusPx, rimPaint);
     }
 
     private void rebuildBitmaps() {
@@ -285,10 +297,10 @@ public final class LiquidGlassEngine {
         Canvas c = new Canvas(sharp);
         drawBackdropToCanvas(c, sw, sh);
 
-        // Apply wallpaper blur if using photo/url
+        // Apply wallpaper blur only to uploaded photo so presets/gradients stay sharp behind glass
         String mode = bgConfig.optString("mode", "ambient");
         float bgBlur = (float) bgConfig.optDouble("blur", 14.0);
-        if (("upload".equals(mode) || "preset".equals(mode) || "gradient".equals(mode)) && bgBlur > 1f) {
+        if ("upload".equals(mode) && bgBlur > 1f) {
             int rad = Math.max(1, Math.min(25, Math.round(bgBlur / 3f)));
             stackBlur(sharp, rad);
         }

@@ -19,7 +19,7 @@ Built with AI.
 ## Checksums
 
 - File: `TVRemote-LiquidGlass.apk` (`1.0.1-alpha`)
-- SHA-256: `95a3ca48ecb47bd05c6ded9f2aee5f93331491aebf0f034608aa60cd102579fc`
+- SHA-256: `2df3490b133437c6881974c350665d1add42556640b04b06ad4d3fa1f7225256`
 - Signer SHA-256: `d215f9e6429ced15544a1695260036c8a37cf6198b0f054819eaabd7e729c989`
 
 > **Install note:** Because the package ID changed to `com.vaipookie.tvremote` and this uses a fresh signing key, uninstall any older build if you don't want two copies installed. Play Protect may prompt to **Scan app** on sideload.

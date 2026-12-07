@@ -109,12 +109,16 @@ public final class LiquidViews {
         private float radiusDp = 18f;
         private boolean danger = false;
         private boolean primary = false;
+        private boolean rockerMode = false;
+        private boolean activeAccent = false;
         private boolean supportsHold = false;
         private boolean pressed = false;
         private boolean holding = false;
         private float pressScale = 1f;
         private ActionListener actionListener;
         private Runnable onClickSimple;
+        private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF btnRect = new RectF();
 
         public static final int ICON_NONE = 0;
         public static final int ICON_POWER = 1;
@@ -169,6 +173,18 @@ public final class LiquidViews {
         public void setSubLabel(String sub) {
             this.subLabel = sub != null ? sub : "";
             invalidate();
+        }
+
+        public void setRockerMode(boolean rocker) {
+            this.rockerMode = rocker;
+            invalidate();
+        }
+
+        public void setActiveAccent(boolean active) {
+            if (this.activeAccent != active) {
+                this.activeAccent = active;
+                invalidate();
+            }
         }
 
         public void setOnSimpleClick(Runnable r) {
@@ -246,19 +262,32 @@ public final class LiquidViews {
             if (w <= 0 || h <= 0) return;
 
             float rad = radiusDp >= 900f ? Math.min(w, h) * 0.5f : engine.dp(radiusDp);
-            if (primary) {
-                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-                p.setColor(pressed ? 0xCCF0F6FF : 0xF2FFFFFF);
-                canvas.drawRoundRect(new RectF(0, 0, w, h), rad, rad, p);
+            btnRect.set(0, 0, w, h);
+            if (rockerMode) {
+                if (pressed) {
+                    fillPaint.setShader(null);
+                    fillPaint.setColor(0x28FFFFFF);
+                    canvas.drawRect(btnRect, fillPaint);
+                }
+            } else if (primary) {
+                getLocationInWindow(winLoc);
+                engine.drawGlassSurface(canvas, w, h, rad, winLoc[0], winLoc[1], pressed ? 0.10f : 0.04f, false);
+                fillPaint.setShader(new android.graphics.LinearGradient(
+                        0, 0, 0, h,
+                        pressed ? 0xD8E8F2FF : 0xF2FFFFFF,
+                        pressed ? 0xC4DCEBFF : 0xDCEAF6FF,
+                        Shader.TileMode.CLAMP));
+                canvas.drawRoundRect(btnRect, rad, rad, fillPaint);
+                fillPaint.setShader(null);
             } else if (danger) {
                 getLocationInWindow(winLoc);
                 engine.drawGlassSurface(canvas, w, h, rad, winLoc[0], winLoc[1], pressed ? 0.14f : 0.04f, false);
-                Paint tint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                tint.setColor(pressed ? 0x66EF4444 : 0x38EF4444);
-                canvas.drawRoundRect(new RectF(0, 0, w, h), rad, rad, tint);
+                fillPaint.setShader(null);
+                fillPaint.setColor(pressed ? 0x66EF4444 : 0x38EF4444);
+                canvas.drawRoundRect(btnRect, rad, rad, fillPaint);
             } else {
                 getLocationInWindow(winLoc);
-                engine.drawGlassSurface(canvas, w, h, rad, winLoc[0], winLoc[1], pressed ? 0.12f : 0f, false);
+                engine.drawGlassSurface(canvas, w, h, rad, winLoc[0], winLoc[1], pressed ? 0.12f : 0f, activeAccent);
             }
 
             int fg = primary ? 0xFF0A1220 : (danger ? 0xFFFEE2E2 : 0xFFF5F5F7);
@@ -536,13 +565,26 @@ public final class LiquidViews {
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
-            if (event.getActionMasked() == MotionEvent.ACTION_UP && labels.length > 0 && getWidth() > 0) {
-                int idx = Math.max(0, Math.min(labels.length - 1, (int) (event.getX() / (getWidth() / (float) labels.length))));
+            if (labels.length == 0 || getWidth() <= 0) return false;
+            int action = event.getActionMasked();
+            float segW = getWidth() / (float) labels.length;
+            if (action == MotionEvent.ACTION_DOWN) {
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                return true;
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                sliderPos = Math.max(0f, Math.min(labels.length - 1f, (event.getX() / segW) - 0.5f));
+                invalidate();
+                return true;
+            } else if (action == MotionEvent.ACTION_UP) {
+                int idx = Math.max(0, Math.min(labels.length - 1, (int) (event.getX() / segW)));
                 setSelectedIndex(idx, true);
                 if (listener != null) listener.onSelected(idx, values[idx]);
                 return true;
+            } else if (action == MotionEvent.ACTION_CANCEL) {
+                setSelectedIndex(selectedIndex, true);
+                return true;
             }
-            return event.getActionMasked() == MotionEvent.ACTION_DOWN || super.onTouchEvent(event);
+            return super.onTouchEvent(event);
         }
 
         @Override
@@ -637,6 +679,7 @@ public final class LiquidViews {
                 case MotionEvent.ACTION_DOWN:
                     downX = event.getX();
                     scrubbing = false;
+                    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
                     return true;
                 case MotionEvent.ACTION_MOVE:
                     if (Math.abs(event.getX() - downX) > engine.dp(6f)) {
@@ -722,10 +765,11 @@ public final class LiquidViews {
                 iconPaint.setStyle(Paint.Style.FILL);
                 float g = r * 0.2f;
                 float s = r * 0.72f;
-                c.drawRoundRect(new RectF(cx - s - g * 0.5f, cy - s - g * 0.5f, cx - g * 0.5f, cy - g * 0.5f), 4f, 4f, iconPaint);
-                c.drawRoundRect(new RectF(cx + g * 0.5f, cy - s - g * 0.5f, cx + s + g * 0.5f, cy - g * 0.5f), 4f, 4f, iconPaint);
-                c.drawRoundRect(new RectF(cx - s - g * 0.5f, cy + g * 0.5f, cx - g * 0.5f, cy + s + g * 0.5f), 4f, 4f, iconPaint);
-                c.drawRoundRect(new RectF(cx + g * 0.5f, cy + g * 0.5f, cx + s + g * 0.5f, cy + s + g * 0.5f), 4f, 4f, iconPaint);
+                float cr = engine.dp(1.6f);
+                c.drawRoundRect(new RectF(cx - s - g * 0.5f, cy - s - g * 0.5f, cx - g * 0.5f, cy - g * 0.5f), cr, cr, iconPaint);
+                c.drawRoundRect(new RectF(cx + g * 0.5f, cy - s - g * 0.5f, cx + s + g * 0.5f, cy - g * 0.5f), cr, cr, iconPaint);
+                c.drawRoundRect(new RectF(cx - s - g * 0.5f, cy + g * 0.5f, cx - g * 0.5f, cy + s + g * 0.5f), cr, cr, iconPaint);
+                c.drawRoundRect(new RectF(cx + g * 0.5f, cy + g * 0.5f, cx + s + g * 0.5f, cy + s + g * 0.5f), cr, cr, iconPaint);
             } else {
                 c.drawLine(cx - r * 0.65f, cy - r * 0.75f, cx - r * 0.65f, cy + r * 0.75f, iconPaint);
                 c.drawLine(cx, cy - r * 0.75f, cx, cy + r * 0.75f, iconPaint);
@@ -871,6 +915,7 @@ public final class LiquidViews {
 
             switch (action) {
                 case MotionEvent.ACTION_DOWN: {
+                    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
                     if (ev.getX() >= stripLeft) {
                         scrollActive = true;
                         scrollY = ev.getY();
