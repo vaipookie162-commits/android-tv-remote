@@ -1200,10 +1200,9 @@ public final class MainActivity extends Activity {
                     launchAppCmd(name, link);
                 });
 
-                TextView icon = makeText(badge, 12f, true, 0xFFFFFFFF);
-                icon.setGravity(Gravity.CENTER);
-                icon.setBackground(pillDrawable(parseColorOr(color, 0xFF38BDF8), 0x44FFFFFF));
-                LinearLayout.LayoutParams icLp = new LinearLayout.LayoutParams(dp(34), dp(34));
+                LiquidViews.LiquidAppIconView icon = new LiquidViews.LiquidAppIconView(
+                        this, glassEngine, id, link, badge, parseColorOr(color, 0xFF38BDF8));
+                LinearLayout.LayoutParams icLp = new LinearLayout.LayoutParams(dp(36), dp(36));
                 icLp.rightMargin = dp(10);
                 tile.addView(icon, icLp);
 

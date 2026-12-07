@@ -1310,4 +1310,164 @@ public final class LiquidViews {
             postInvalidate();
         }
     }
+
+    public static final class LiquidAppIconView extends View {
+        private final LiquidGlassEngine engine;
+        private final String appId;
+        private final String appLink;
+        private final String fallbackBadge;
+        private final int brandColor;
+        private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint fgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint txtPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF rect = new RectF();
+        private final Path glyphPath = new Path();
+
+        public LiquidAppIconView(Context ctx, LiquidGlassEngine engine, String appId, String appLink, String badge, int brandColor) {
+            super(ctx);
+            this.engine = engine;
+            this.appId = appId != null ? appId.toLowerCase(java.util.Locale.US) : "";
+            this.appLink = appLink != null ? appLink.toLowerCase(java.util.Locale.US) : "";
+            this.fallbackBadge = badge != null && !badge.isEmpty() ? badge : "TV";
+            this.brandColor = brandColor;
+            rimPaint.setStyle(Paint.Style.STROKE);
+            rimPaint.setStrokeWidth(engine.dp(1.0f));
+            fgPaint.setStrokeCap(Paint.Cap.ROUND);
+            fgPaint.setStrokeJoin(Paint.Join.ROUND);
+            txtPaint.setColor(0xFFFFFFFF);
+            txtPaint.setTextAlign(Paint.Align.CENTER);
+            txtPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float w = getWidth();
+            float h = getHeight();
+            float s = Math.min(w, h);
+            if (s <= 0) return;
+
+            float rad = s * 0.28f;
+            rect.set(0, 0, s, s);
+
+            int topCol = Color.argb(235,
+                    Math.min(255, Color.red(brandColor) + 26),
+                    Math.min(255, Color.green(brandColor) + 26),
+                    Math.min(255, Color.blue(brandColor) + 26));
+            int botCol = Color.argb(245,
+                    Math.max(0, Math.round(Color.red(brandColor) * 0.65f)),
+                    Math.max(0, Math.round(Color.green(brandColor) * 0.65f)),
+                    Math.max(0, Math.round(Color.blue(brandColor) * 0.65f)));
+            bgPaint.setShader(new android.graphics.LinearGradient(0, 0, s, s, topCol, botCol, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(rect, rad, rad, bgPaint);
+
+            rimPaint.setShader(new android.graphics.LinearGradient(0, 0, s, s, 0x88FFFFFF, 0x26FFFFFF, Shader.TileMode.CLAMP));
+            rect.inset(engine.dp(0.5f), engine.dp(0.5f));
+            canvas.drawRoundRect(rect, rad, rad, rimPaint);
+
+            float cx = s * 0.5f;
+            float cy = s * 0.5f;
+            fgPaint.setColor(0xFFFFFFFF);
+
+            String key = appId + " " + appLink;
+            if (key.contains("youtube")) {
+                // Rounded screen + play triangle
+                fgPaint.setStyle(Paint.Style.FILL);
+                float pw = s * 0.24f;
+                float ph = s * 0.22f;
+                glyphPath.reset();
+                glyphPath.moveTo(cx - pw * 0.45f, cy - ph);
+                glyphPath.lineTo(cx + pw * 0.85f, cy);
+                glyphPath.lineTo(cx - pw * 0.45f, cy + ph);
+                glyphPath.close();
+                canvas.drawPath(glyphPath, fgPaint);
+            } else if (key.contains("netflix")) {
+                // Bold ribbon N
+                fgPaint.setStyle(Paint.Style.STROKE);
+                fgPaint.setStrokeWidth(s * 0.11f);
+                float dx = s * 0.17f;
+                float dy = s * 0.24f;
+                glyphPath.reset();
+                glyphPath.moveTo(cx - dx, cy + dy);
+                glyphPath.lineTo(cx - dx, cy - dy);
+                glyphPath.lineTo(cx + dx, cy + dy);
+                glyphPath.lineTo(cx + dx, cy - dy);
+                canvas.drawPath(glyphPath, fgPaint);
+            } else if (key.contains("prime")) {
+                // Play triangle + Prime smile arc
+                fgPaint.setStyle(Paint.Style.FILL);
+                float pw = s * 0.18f;
+                float ph = s * 0.16f;
+                glyphPath.reset();
+                glyphPath.moveTo(cx - pw * 0.4f, cy - ph - s * 0.04f);
+                glyphPath.lineTo(cx + pw * 0.8f, cy - s * 0.04f);
+                glyphPath.lineTo(cx - pw * 0.4f, cy + ph - s * 0.04f);
+                glyphPath.close();
+                canvas.drawPath(glyphPath, fgPaint);
+                fgPaint.setStyle(Paint.Style.STROKE);
+                fgPaint.setStrokeWidth(s * 0.07f);
+                RectF arc = new RectF(cx - s * 0.24f, cy + s * 0.02f, cx + s * 0.24f, cy + s * 0.28f);
+                canvas.drawArc(arc, 18f, 144f, false, fgPaint);
+            } else if (key.contains("disney")) {
+                // Stylized D+ with magic arc above
+                fgPaint.setStyle(Paint.Style.STROKE);
+                fgPaint.setStrokeWidth(s * 0.065f);
+                RectF arc = new RectF(cx - s * 0.26f, cy - s * 0.28f, cx + s * 0.26f, cy + s * 0.06f);
+                canvas.drawArc(arc, 200f, 140f, false, fgPaint);
+                txtPaint.setTextSize(s * 0.36f);
+                canvas.drawText("D+", cx, cy + s * 0.20f, txtPaint);
+            } else if (key.contains("spotify")) {
+                // 3 curved soundwave arcs
+                fgPaint.setStyle(Paint.Style.STROKE);
+                for (int i = 0; i < 3; i++) {
+                    fgPaint.setStrokeWidth(s * (0.085f - i * 0.012f));
+                    float r = s * (0.34f - i * 0.08f);
+                    float yOff = s * (0.08f + i * 0.06f);
+                    RectF arc = new RectF(cx - r, cy - r + yOff, cx + r, cy + r + yOff);
+                    canvas.drawArc(arc, -124f, 68f, false, fgPaint);
+                }
+            } else if (key.contains("plex")) {
+                // Bold chevron >
+                fgPaint.setStyle(Paint.Style.STROKE);
+                fgPaint.setStrokeWidth(s * 0.14f);
+                float dx = s * 0.14f;
+                float dy = s * 0.22f;
+                glyphPath.reset();
+                glyphPath.moveTo(cx - dx, cy - dy);
+                glyphPath.lineTo(cx + dx, cy);
+                glyphPath.lineTo(cx - dx, cy + dy);
+                canvas.drawPath(glyphPath, fgPaint);
+            } else if (key.contains("play.google") || key.contains("playstore")) {
+                // Play Store prism triangle
+                fgPaint.setStyle(Paint.Style.STROKE);
+                fgPaint.setStrokeWidth(s * 0.08f);
+                float pw = s * 0.22f;
+                float ph = s * 0.23f;
+                glyphPath.reset();
+                glyphPath.moveTo(cx - pw * 0.5f, cy - ph);
+                glyphPath.lineTo(cx + pw * 0.9f, cy);
+                glyphPath.lineTo(cx - pw * 0.5f, cy + ph);
+                glyphPath.close();
+                canvas.drawPath(glyphPath, fgPaint);
+            } else if (key.contains("settings")) {
+                // Crisp gear icon
+                fgPaint.setStyle(Paint.Style.STROKE);
+                fgPaint.setStrokeWidth(s * 0.08f);
+                canvas.drawCircle(cx, cy, s * 0.16f, fgPaint);
+                for (int i = 0; i < 8; i++) {
+                    double a = i * Math.PI / 4.0;
+                    float x1 = cx + (float) Math.cos(a) * s * 0.21f;
+                    float y1 = cy + (float) Math.sin(a) * s * 0.21f;
+                    float x2 = cx + (float) Math.cos(a) * s * 0.28f;
+                    float y2 = cy + (float) Math.sin(a) * s * 0.28f;
+                    canvas.drawLine(x1, y1, x2, y2, fgPaint);
+                }
+            } else {
+                // Clean TV/App monogram
+                txtPaint.setTextSize(s * 0.38f);
+                String monogram = fallbackBadge.length() > 2 ? fallbackBadge.substring(0, 2) : fallbackBadge;
+                canvas.drawText(monogram, cx, cy - (txtPaint.descent() + txtPaint.ascent()) * 0.5f, txtPaint);
+            }
+        }
+    }
 }

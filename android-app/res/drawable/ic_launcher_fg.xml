@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Remote glass silhouette centered in 66dp safe zone (x: 34..74, y: 22..86) -->
+    <path android:pathData="M44,22 L64,22 A10,10 0 0,1 74,32 L74,76 A10,10 0 0,1 64,86 L44,86 A10,10 0 0,1 34,76 L34,32 A10,10 0 0,1 44,22 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="34"
+                android:startY="22"
+                android:endX="74"
+                android:endY="86">
+                <item android:offset="0.0" android:color="#40FFFFFF" />
+                <item android:offset="0.5" android:color="#1EBAE6FD" />
+                <item android:offset="1.0" android:color="#2E1E3A5F" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Specular glass rim -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="1.4"
+        android:strokeColor="#88E0F2FE"
+        android:pathData="M44,22.7 L64,22.7 A9.3,9.3 0 0,1 73.3,32 L73.3,76 A9.3,9.3 0 0,1 64,85.3 L44,85.3 A9.3,9.3 0 0,1 34.7,76 L34.7,32 A9.3,9.3 0 0,1 44,22.7 Z" />
+    <!-- Top power dot -->
+    <path
+        android:fillColor="#FFF87171"
+        android:pathData="M54,28.5 A2.2,2.2 0 1,0 54,32.9 A2.2,2.2 0 1,0 54,28.5 Z" />
+    <!-- D-Pad outer ring -->
+    <path
+        android:fillColor="#287DD3FC"
+        android:strokeWidth="1.2"
+        android:strokeColor="#AA7DD3FC"
+        android:pathData="M54,36 A11,11 0 1,0 54,58 A11,11 0 1,0 54,36 Z" />
+    <!-- D-Pad center OK button -->
+    <path
+        android:fillColor="#F2FFFFFF"
+        android:pathData="M54,42 A5,5 0 1,0 54,52 A5,5 0 1,0 54,42 Z" />
+    <!-- Lower tactile buttons -->
+    <path
+        android:fillColor="#CCE2E8F0"
+        android:pathData="M45,63.5 A3,3 0 1,0 45,69.5 A3,3 0 1,0 45,63.5 Z" />
+    <path
+        android:fillColor="#CCE2E8F0"
+        android:pathData="M63,63.5 A3,3 0 1,0 63,69.5 A3,3 0 1,0 63,63.5 Z" />
+    <path
+        android:fillColor="#88CBD5E1"
+        android:pathData="M45,73.5 A3,3 0 1,0 45,79.5 A3,3 0 1,0 45,73.5 Z" />
+    <path
+        android:fillColor="#88CBD5E1"
+        android:pathData="M63,73.5 A3,3 0 1,0 63,79.5 A3,3 0 1,0 63,73.5 Z" />
+</vector>
