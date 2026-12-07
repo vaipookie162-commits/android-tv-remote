@@ -209,6 +209,34 @@ public final class AppStore {
         }
     }
 
+    public synchronized String getGlassStyle() {
+        String s = root.optString("glass_style", "frosted");
+        return ("glassy".equals(s) || "jelly".equals(s)) ? s : "frosted";
+    }
+
+    public synchronized void setGlassStyle(String style) {
+        try {
+            String s = ("glassy".equals(style) || "jelly".equals(style)) ? style : "frosted";
+            root.put("glass_style", s);
+            save();
+        } catch (JSONException ignored) {
+        }
+    }
+
+    public synchronized String getNavBloom() {
+        String b = root.optString("nav_bloom", "white");
+        return ("accent".equals(b) || "off".equals(b)) ? b : "white";
+    }
+
+    public synchronized void setNavBloom(String bloom) {
+        try {
+            String b = ("accent".equals(bloom) || "off".equals(bloom)) ? bloom : "white";
+            root.put("nav_bloom", b);
+            save();
+        } catch (JSONException ignored) {
+        }
+    }
+
     public synchronized JSONObject getDevice(String host) {
         String norm = host == null ? "" : host.trim();
         if (norm.isEmpty()) return null;

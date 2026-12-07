@@ -4,33 +4,18 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEST_BUILD="$ROOT_DIR/tests/build"
 
-echo "[1/3] Checking Web JS syntax & CSS/JS regressions..."
-node --check "$ROOT_DIR/web/app.js"
-node - <<'NODE' "$ROOT_DIR"
-const fs = require("fs");
-const path = require("path");
-const root = process.argv[2];
-const appJs = fs.readFileSync(path.join(root, "web/app.js"), "utf8");
-const stylesCss = fs.readFileSync(path.join(root, "web/styles.css"), "utf8");
-const indexHtml = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
-
-if (/body\.mt-style-(glassy|jelly)\s*\{[^}]*--frost-blur/.test(stylesCss)) {
-  throw new Error("styles.css must not hardcode --frost-blur inside mt-style overrides");
-}
-if (!appJs.includes("compositionend") || !appJs.includes("isComposing")) {
-  throw new Error("web/app.js missing IME composition handling for live typing");
-}
-if (!appJs.includes("pairEpoch")) {
-  throw new Error("web/app.js missing modal-close pairing cancellation guard");
-}
-if (!appJs.includes('e.type === "pointercancel"')) {
-  throw new Error("web/app.js missing pointercancel tabbar guard");
-}
-if (!indexHtml.includes('data-key="TV_INPUT_HDMI_1"')) {
-  throw new Error("web/index.html missing expected TV input controls");
-}
-console.log("WEB_CHECKS_PASSED");
-NODE
+echo "[1/3] Verifying zero WebView & pure native Liquid Glass UI..."
+if grep -rn "WebView" "$ROOT_DIR/android-app/src"; then
+  echo "ERROR: WebView reference found in android-app/src" >&2
+  exit 1
+fi
+if grep -rniE "meetube|antigem" "$ROOT_DIR/android-app/src" "$ROOT_DIR/android-app/AndroidManifest.xml"; then
+  echo "ERROR: Forbidden branding reference found in Android source/manifest" >&2
+  exit 1
+fi
+test -f "$ROOT_DIR/android-app/src/com/vaipookie/tvremote/LiquidGlassEngine.java"
+test -f "$ROOT_DIR/android-app/src/com/vaipookie/tvremote/LiquidViews.java"
+echo "NATIVE_UI_CHECKS_PASSED"
 
 echo "[2/3] Compiling & running Java core unit tests..."
 SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/android-sdk}}"

@@ -1,6 +1,6 @@
 # TV Remote (Liquid Glass)
 
-A lightweight Android TV remote app (`com.vaipookie.tvremote`) with a frosted glass UI. Works over local Wi-Fi, Bluetooth HID, or a phone's built-in IR blaster.
+A lightweight native Android TV remote app (`com.vaipookie.tvremote`) with an Apple-style Liquid Glass UI (AGSL `RuntimeShader` optical refraction on Android 13+ and native blurred glass on Android 8–12, zero WebView). Works over local Wi-Fi, Bluetooth HID, or a phone's built-in IR blaster.
 
 > **Alpha release (`v1.0.1-alpha`):** Still in early testing, so **bugs and glitches can appear**. Feel free to open an issue if something breaks on your phone or TV.
 >
@@ -13,7 +13,7 @@ A lightweight Android TV remote app (`com.vaipookie.tvremote`) with a frosted gl
 - **Text Input:** Instant IME text sync (works with Gboard composition) and a keystroke fallback mode for apps like YouTube, plus a numpad and color keys.
 - **Bluetooth HID (Android 9+):** Acts as a standard Bluetooth keyboard, mouse cursor, and media remote without needing Wi-Fi pairing.
 - **IR Fallback:** Basic Samsung and LG 38 kHz IR codes if your phone has an IR emitter.
-- **Custom Look:** Switchable glass styles, dynamic app glow, presets, gradients, image URL, or local photo wallpapers with blur/dim/frost sliders.
+- **Custom Look:** Switchable glass styles (`Frosted`, `Glassy`, `Jelly`), dynamic app glow, presets, gradients, or local photo wallpapers with blur/dim/frost sliders.
 
 ## Requirements
 

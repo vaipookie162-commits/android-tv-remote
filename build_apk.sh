@@ -71,21 +71,14 @@ VERSION_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$MANIFEST" 
 VERSION_CODE="${VERSION_CODE:-1}"
 VERSION_NAME="${VERSION_NAME:-1.0.0}"
 
-rm -rf "$BUILD_DIR" "$APP_DIR/assets/web"
-mkdir -p "$BUILD_DIR/res_flat" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$APP_DIR/assets/web"
-
-# Sync latest web UI assets into APK assets
-cp -f "$ROOT_DIR/web/index.html" "$APP_DIR/assets/web/"
-cp -f "$ROOT_DIR/web/styles.css" "$APP_DIR/assets/web/"
-cp -f "$ROOT_DIR/web/app.js" "$APP_DIR/assets/web/"
-cp -f "$ROOT_DIR/web/manifest.json" "$APP_DIR/assets/web/"
+rm -rf "$BUILD_DIR" "$APP_DIR/assets"
+mkdir -p "$BUILD_DIR/res_flat" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex"
 
 echo "[1/6] Compiling Android resources (v$VERSION_NAME / code $VERSION_CODE) with aapt2..."
 "$AAPT2" compile --dir "$APP_DIR/res" -o "$BUILD_DIR/res.zip"
 "$AAPT2" link \
   -I "$SDK_JAR" \
   --manifest "$MANIFEST" \
-  -A "$APP_DIR/assets" \
   --java "$BUILD_DIR/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \

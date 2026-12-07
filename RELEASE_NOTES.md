@@ -1,11 +1,12 @@
 # v1.0.1-alpha
 
-Early alpha build (`com.vaipookie.tvremote`). **Bugs and glitches can appear** depending on your TV firmware, Bluetooth stack, router multicast behavior, or Android System WebView version.
+Early alpha build (`com.vaipookie.tvremote`). **Bugs and glitches can appear** depending on your TV firmware, Bluetooth stack, router multicast behavior, or device GPU/Android version.
 
 Built with AI.
 
 ## What changed
 
+- **Pure Native Android UI (Zero WebView):** Replaced the WebView shell with a 100% native Android View + Canvas UI (`LiquidGlassEngine` + `LiquidViews`), using AGSL `RuntimeShader` optical refraction, chromatic dispersion, and specular highlights on Android 13+ with native StackBlur glass fallback on Android 8–12 (~109 KB APK)
 - Package renamed to `com.vaipookie.tvremote` (`versionCode 2`, `versionName 1.0.1-alpha`)
 - Fixed duplicate saved TV entries when a TV's IP changes via DHCP
 - Editing TV name or MAC in settings no longer drops and reconnects an active Wi-Fi session
@@ -18,7 +19,7 @@ Built with AI.
 ## Checksums
 
 - File: `TVRemote-LiquidGlass.apk` (`1.0.1-alpha`)
-- SHA-256: 0d7f9bbf1e15caa3d14f6d6df40bdfe6dc1d11fc4b96134284cc592874d543e2
-- Signer SHA-256: `certificate SHA-256 digest`
+- SHA-256: `95a3ca48ecb47bd05c6ded9f2aee5f93331491aebf0f034608aa60cd102579fc`
+- Signer SHA-256: `d215f9e6429ced15544a1695260036c8a37cf6198b0f054819eaabd7e729c989`
 
 > **Install note:** Because the package ID changed to `com.vaipookie.tvremote` and this uses a fresh signing key, uninstall any older build if you don't want two copies installed. Play Protect may prompt to **Scan app** on sideload.
