@@ -95,6 +95,7 @@ public final class LiquidGlassEngine {
     private final RectF glassRect = new RectF();
     private final RectF rimRect = new RectF();
     private final Path clipPath = new Path();
+    private final Path rimPath = new Path();
     private final Paint glassPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fallbackBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint tintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -196,8 +197,7 @@ public final class LiquidGlassEngine {
         }
 
         glassRect.set(0, 0, width, height);
-        clipPath.reset();
-        clipPath.addRoundRect(glassRect, radiusPx, radiusPx, Path.Direction.CW);
+        addSquirclePath(clipPath, glassRect, radiusPx);
 
         int save = canvas.save();
         canvas.clipPath(clipPath);
@@ -282,7 +282,34 @@ public final class LiquidGlassEngine {
                 new float[]{0f, 0.5f, 1f},
                 Shader.TileMode.CLAMP
         ));
-        canvas.drawRoundRect(rimRect, radiusPx, radiusPx, rimPaint);
+        addSquirclePath(rimPath, rimRect, Math.max(0f, radiusPx - stroke * 0.5f));
+        canvas.drawPath(rimPath, rimPaint);
+    }
+
+    public static void addSquirclePath(Path path, RectF rect, float radius) {
+        path.reset();
+        float w = rect.width();
+        float h = rect.height();
+        if (w <= 0 || h <= 0) return;
+        float maxR = Math.min(w, h) * 0.5f;
+        float r = Math.max(0f, Math.min(radius, maxR));
+        if (r <= 0.5f) {
+            path.addRect(rect, Path.Direction.CW);
+            return;
+        }
+        // Continuous squircle corner curve (superellipse approximation)
+        float e = Math.min(r * 1.24f, maxR);
+        float k = e * 0.42f;
+        float l = rect.left, t = rect.top, rgt = rect.right, b = rect.bottom;
+        path.moveTo(l, t + e);
+        path.cubicTo(l, t + k, l + k, t, l + e, t);
+        path.lineTo(rgt - e, t);
+        path.cubicTo(rgt - k, t, rgt, t + k, rgt, t + e);
+        path.lineTo(rgt, b - e);
+        path.cubicTo(rgt, b - k, rgt - k, b, rgt - e, b);
+        path.lineTo(l + e, b);
+        path.cubicTo(l + k, b, l, b - k, l, b - e);
+        path.close();
     }
 
     private void rebuildBitmaps() {

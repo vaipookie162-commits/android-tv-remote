@@ -119,6 +119,7 @@ public final class LiquidViews {
         private Runnable onClickSimple;
         private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF btnRect = new RectF();
+        private final Path overlayPath = new Path();
 
         public static final int ICON_NONE = 0;
         public static final int ICON_POWER = 1;
@@ -277,14 +278,16 @@ public final class LiquidViews {
                         pressed ? 0xD8E8F2FF : 0xF2FFFFFF,
                         pressed ? 0xC4DCEBFF : 0xDCEAF6FF,
                         Shader.TileMode.CLAMP));
-                canvas.drawRoundRect(btnRect, rad, rad, fillPaint);
+                LiquidGlassEngine.addSquirclePath(overlayPath, btnRect, rad);
+                canvas.drawPath(overlayPath, fillPaint);
                 fillPaint.setShader(null);
             } else if (danger) {
                 getLocationInWindow(winLoc);
                 engine.drawGlassSurface(canvas, w, h, rad, winLoc[0], winLoc[1], pressed ? 0.14f : 0.04f, false);
                 fillPaint.setShader(null);
                 fillPaint.setColor(pressed ? 0x66EF4444 : 0x38EF4444);
-                canvas.drawRoundRect(btnRect, rad, rad, fillPaint);
+                LiquidGlassEngine.addSquirclePath(overlayPath, btnRect, rad);
+                canvas.drawPath(overlayPath, fillPaint);
             } else {
                 getLocationInWindow(winLoc);
                 engine.drawGlassSurface(canvas, w, h, rad, winLoc[0], winLoc[1], pressed ? 0.12f : 0f, activeAccent);
@@ -592,7 +595,7 @@ public final class LiquidViews {
             if (labels.length == 0) return;
             float w = getWidth();
             float h = getHeight();
-            float r = h * 0.5f;
+            float r = engine.dp(14f);
             getLocationInWindow(winLoc);
             engine.drawGlassSurface(canvas, w, h, r, winLoc[0], winLoc[1], -0.02f, false);
 
@@ -600,13 +603,15 @@ public final class LiquidViews {
             float segW = (w - pad * 2f) / labels.length;
             float left = pad + sliderPos * segW;
             RectF pill = new RectF(left, pad, left + segW, h - pad);
+            Path pillPath = new Path();
+            LiquidGlassEngine.addSquirclePath(pillPath, pill, engine.dp(11f));
             activePaint.setColor(0x2EFFFFFF);
-            canvas.drawRoundRect(pill, (h - pad * 2f) * 0.5f, (h - pad * 2f) * 0.5f, activePaint);
+            canvas.drawPath(pillPath, activePaint);
             Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
             rim.setStyle(Paint.Style.STROKE);
             rim.setStrokeWidth(engine.dp(0.9f));
             rim.setColor(0x55FFFFFF);
-            canvas.drawRoundRect(pill, (h - pad * 2f) * 0.5f, (h - pad * 2f) * 0.5f, rim);
+            canvas.drawPath(pillPath, rim);
 
             float baseY = h * 0.5f - (textPaint.descent() + textPaint.ascent()) * 0.5f;
             for (int i = 0; i < labels.length; i++) {
@@ -713,7 +718,7 @@ public final class LiquidViews {
             if (w <= 0 || h <= 0) return;
 
             getLocationInWindow(winLoc);
-            engine.drawGlassSurface(canvas, w, h, h * 0.5f, winLoc[0], winLoc[1], 0.02f, false);
+            engine.drawGlassSurface(canvas, w, h, engine.dp(20f), winLoc[0], winLoc[1], 0.02f, false);
 
             float pad = engine.dp(5f);
             float segW = (w - pad * 2f) / labels.length;
@@ -728,17 +733,19 @@ public final class LiquidViews {
                 canvas.drawCircle(cx, h * 0.5f, segW * 0.62f, bp);
             }
 
-            // Active Liquid Pill
+            // Active Liquid Squircle Pill
             if (!"jelly".equals(engine.getGlassStyle()) || scrubbing) {
                 RectF pill = new RectF(cx - segW * 0.48f, pad, cx + segW * 0.48f, h - pad);
+                Path pillPath = new Path();
+                LiquidGlassEngine.addSquirclePath(pillPath, pill, engine.dp(15f));
                 Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
                 fill.setColor(0x28FFFFFF);
-                canvas.drawRoundRect(pill, (h - pad * 2f) * 0.5f, (h - pad * 2f) * 0.5f, fill);
+                canvas.drawPath(pillPath, fill);
                 Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
                 rim.setStyle(Paint.Style.STROKE);
                 rim.setStrokeWidth(engine.dp(1.0f));
                 rim.setColor(0x68FFFFFF);
-                canvas.drawRoundRect(pill, (h - pad * 2f) * 0.5f, (h - pad * 2f) * 0.5f, rim);
+                canvas.drawPath(pillPath, rim);
             }
 
             for (int i = 0; i < labels.length; i++) {
@@ -1099,7 +1106,7 @@ public final class LiquidViews {
             float h = getHeight();
             if (w <= 0 || h <= 0) return;
 
-            float rad = engine.dp(28f);
+            float rad = engine.dp(22f);
             getLocationInWindow(winLoc);
             engine.drawGlassSurface(canvas, w, h, rad, winLoc[0], winLoc[1], 0f, false);
 
@@ -1253,7 +1260,7 @@ public final class LiquidViews {
         protected void onDraw(Canvas canvas) {
             float w = getWidth();
             float h = getHeight();
-            float size = Math.min(w, h);
+            float size = Math.min(Math.min(w, h), engine.dp(250f));
             if (size <= 0) return;
 
             float left = (w - size) * 0.5f;
@@ -1261,19 +1268,22 @@ public final class LiquidViews {
             int save = canvas.save();
             canvas.translate(left, top);
             getLocationInWindow(winLoc);
-            engine.drawGlassSurface(canvas, size, size, size * 0.5f, (int) (winLoc[0] + left), (int) (winLoc[1] + top), 0.02f, false);
+            engine.drawGlassSurface(canvas, size, size, size * 0.28f, (int) (winLoc[0] + left), (int) (winLoc[1] + top), 0.02f, false);
 
             float c = size * 0.5f;
-            float okR = size * 0.18f;
+            float okHalf = size * 0.18f;
+            RectF okRect = new RectF(c - okHalf, c - okHalf, c + okHalf, c + okHalf);
+            Path okPath = new Path();
+            LiquidGlassEngine.addSquirclePath(okPath, okRect, okHalf * 0.58f);
             paint.setStyle(Paint.Style.FILL);
             paint.setColor("DPAD_CENTER".equals(activeKey) ? 0x48FFFFFF : 0x24FFFFFF);
-            canvas.drawCircle(c, c, okR, paint);
+            canvas.drawPath(okPath, paint);
 
             Paint okRim = new Paint(Paint.ANTI_ALIAS_FLAG);
             okRim.setStyle(Paint.Style.STROKE);
             okRim.setStrokeWidth(engine.dp(1.0f));
             okRim.setColor(0x55FFFFFF);
-            canvas.drawCircle(c, c, okR, okRim);
+            canvas.drawPath(okPath, okRim);
 
             canvas.drawText("OK", c, c - (txt.descent() + txt.ascent()) * 0.5f, txt);
 
@@ -1359,11 +1369,13 @@ public final class LiquidViews {
                     Math.max(0, Math.round(Color.green(brandColor) * 0.65f)),
                     Math.max(0, Math.round(Color.blue(brandColor) * 0.65f)));
             bgPaint.setShader(new android.graphics.LinearGradient(0, 0, s, s, topCol, botCol, Shader.TileMode.CLAMP));
-            canvas.drawRoundRect(rect, rad, rad, bgPaint);
+            LiquidGlassEngine.addSquirclePath(glyphPath, rect, rad);
+            canvas.drawPath(glyphPath, bgPaint);
 
             rimPaint.setShader(new android.graphics.LinearGradient(0, 0, s, s, 0x88FFFFFF, 0x26FFFFFF, Shader.TileMode.CLAMP));
             rect.inset(engine.dp(0.5f), engine.dp(0.5f));
-            canvas.drawRoundRect(rect, rad, rad, rimPaint);
+            LiquidGlassEngine.addSquirclePath(glyphPath, rect, rad);
+            canvas.drawPath(glyphPath, rimPaint);
 
             float cx = s * 0.5f;
             float cy = s * 0.5f;

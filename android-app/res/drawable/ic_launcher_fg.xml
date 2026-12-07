@@ -5,52 +5,58 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Remote glass silhouette centered in 66dp safe zone (x: 34..74, y: 22..86) -->
-    <path android:pathData="M44,22 L64,22 A10,10 0 0,1 74,32 L74,76 A10,10 0 0,1 64,86 L44,86 A10,10 0 0,1 34,76 L34,32 A10,10 0 0,1 44,22 Z">
+    <!-- Modern Squircle Glass Pad (centered in 66dp safe zone: 27..81) -->
+    <path android:pathData="M41,27 L67,27 C75.5,27 81,32.5 81,41 L81,67 C81,75.5 75.5,81 67,81 L41,81 C32.5,81 27,75.5 27,67 L27,41 C27,32.5 32.5,27 41,27 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="34"
-                android:startY="22"
-                android:endX="74"
-                android:endY="86">
-                <item android:offset="0.0" android:color="#40FFFFFF" />
-                <item android:offset="0.5" android:color="#1EBAE6FD" />
-                <item android:offset="1.0" android:color="#2E1E3A5F" />
+                android:startX="27"
+                android:startY="27"
+                android:endX="81"
+                android:endY="81">
+                <item android:offset="0.0" android:color="#52FFFFFF" />
+                <item android:offset="0.48" android:color="#24BAE6FD" />
+                <item android:offset="1.0" android:color="#381E293B" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Specular glass rim -->
+    <!-- Crisp Fresnel glass rim -->
     <path
         android:fillColor="#00000000"
-        android:strokeWidth="1.4"
-        android:strokeColor="#88E0F2FE"
-        android:pathData="M44,22.7 L64,22.7 A9.3,9.3 0 0,1 73.3,32 L73.3,76 A9.3,9.3 0 0,1 64,85.3 L44,85.3 A9.3,9.3 0 0,1 34.7,76 L34.7,32 A9.3,9.3 0 0,1 44,22.7 Z" />
-    <!-- Top power dot -->
+        android:strokeWidth="1.6"
+        android:strokeColor="#AAFFFFFF"
+        android:pathData="M41,27.8 L67,27.8 C75,27.8 80.2,33 80.2,41 L80.2,67 C80.2,75 75,80.2 67,80.2 L41,80.2 C33,80.2 27.8,75 27.8,67 L27.8,41 C27.8,33 33,27.8 41,27.8 Z" />
+    <!-- Subtle inner directional ring -->
     <path
-        android:fillColor="#FFF87171"
-        android:pathData="M54,28.5 A2.2,2.2 0 1,0 54,32.9 A2.2,2.2 0 1,0 54,28.5 Z" />
-    <!-- D-Pad outer ring -->
+        android:fillColor="#227DD3FC"
+        android:strokeWidth="1.3"
+        android:strokeColor="#997DD3FC"
+        android:pathData="M54,37 A17,17 0 1,0 54,71 A17,17 0 1,0 54,37 Z" />
+    <!-- Minimalist directional ticks (Up, Down, Left, Right) -->
     <path
-        android:fillColor="#287DD3FC"
-        android:strokeWidth="1.2"
-        android:strokeColor="#AA7DD3FC"
-        android:pathData="M54,36 A11,11 0 1,0 54,58 A11,11 0 1,0 54,36 Z" />
-    <!-- D-Pad center OK button -->
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M54,40.5 L56.5,43.5 L51.5,43.5 Z" />
     <path
-        android:fillColor="#F2FFFFFF"
-        android:pathData="M54,42 A5,5 0 1,0 54,52 A5,5 0 1,0 54,42 Z" />
-    <!-- Lower tactile buttons -->
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M54,67.5 L56.5,64.5 L51.5,64.5 Z" />
     <path
-        android:fillColor="#CCE2E8F0"
-        android:pathData="M45,63.5 A3,3 0 1,0 45,69.5 A3,3 0 1,0 45,63.5 Z" />
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M40.5,54 L43.5,51.5 L43.5,56.5 Z" />
     <path
-        android:fillColor="#CCE2E8F0"
-        android:pathData="M63,63.5 A3,3 0 1,0 63,69.5 A3,3 0 1,0 63,63.5 Z" />
-    <path
-        android:fillColor="#88CBD5E1"
-        android:pathData="M45,73.5 A3,3 0 1,0 45,79.5 A3,3 0 1,0 45,73.5 Z" />
-    <path
-        android:fillColor="#88CBD5E1"
-        android:pathData="M63,73.5 A3,3 0 1,0 63,79.5 A3,3 0 1,0 63,73.5 Z" />
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M67.5,54 L64.5,51.5 L64.5,56.5 Z" />
+    <!-- Glowing center glass orb -->
+    <path android:pathData="M54,46.5 A7.5,7.5 0 1,0 54,61.5 A7.5,7.5 0 1,0 54,46.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="47"
+                android:startY="47"
+                android:endX="61"
+                android:endY="61">
+                <item android:offset="0.0" android:color="#FFFFFFFF" />
+                <item android:offset="1.0" android:color="#FFBAE6FD" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

@@ -390,7 +390,7 @@ public final class MainActivity extends Activity {
         // 5. Floating Liquid Glass TabBar
         tabBar = new LiquidViews.LiquidTabBar(this, glassEngine, idx -> switchToTab(idx, false));
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(60));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(54));
         barLp.topMargin = dp(6);
         shell.addView(tabBar, barLp);
 
@@ -404,10 +404,10 @@ public final class MainActivity extends Activity {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
 
-        LiquidViews.LiquidCardLayout pill = new LiquidViews.LiquidCardLayout(this, glassEngine, 24f);
+        LiquidViews.LiquidCardLayout pill = new LiquidViews.LiquidCardLayout(this, glassEngine, 16f);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(14), dp(8), dp(14), dp(8));
+        pill.setPadding(dp(12), dp(6), dp(12), dp(6));
         pill.setClickable(true);
         pill.setOnClickListener(v -> openConnectDialog(null));
 
@@ -431,27 +431,27 @@ public final class MainActivity extends Activity {
 
         TextView chev = makeText("▾", 14f, true, 0xAAFFFFFF);
         pill.addView(chev, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        bar.addView(pill, new LinearLayout.LayoutParams(0, dp(48), 1f));
+        bar.addView(pill, new LinearLayout.LayoutParams(0, dp(42), 1f));
 
         btnBtQuick = new LiquidViews.LiquidButton(this, glassEngine);
-        btnBtQuick.configure("", LiquidViews.LiquidButton.ICON_BT, 999f, false, false);
+        btnBtQuick.configure("", LiquidViews.LiquidButton.ICON_BT, 13f, false, false);
         btnBtQuick.setOnSimpleClick(() -> openConnectDialog("bt"));
-        LinearLayout.LayoutParams btLp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        btLp.leftMargin = dp(8);
+        LinearLayout.LayoutParams btLp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        btLp.leftMargin = dp(7);
         bar.addView(btnBtQuick, btLp);
 
         LiquidViews.LiquidButton btnWol = new LiquidViews.LiquidButton(this, glassEngine);
-        btnWol.configure("", LiquidViews.LiquidButton.ICON_BOLT, 999f, false, false);
+        btnWol.configure("", LiquidViews.LiquidButton.ICON_BOLT, 13f, false, false);
         btnWol.setOnSimpleClick(() -> triggerWol(store.getActiveHost(), ""));
-        LinearLayout.LayoutParams wolLp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        wolLp.leftMargin = dp(8);
+        LinearLayout.LayoutParams wolLp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        wolLp.leftMargin = dp(7);
         bar.addView(btnWol, wolLp);
 
         LiquidViews.LiquidButton btnPower = new LiquidViews.LiquidButton(this, glassEngine);
-        btnPower.configure("", LiquidViews.LiquidButton.ICON_POWER, 999f, false, true);
+        btnPower.configure("", LiquidViews.LiquidButton.ICON_POWER, 13f, false, true);
         bindKeyAction(btnPower, "POWER", true, null);
-        LinearLayout.LayoutParams pwrLp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        pwrLp.leftMargin = dp(8);
+        LinearLayout.LayoutParams pwrLp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        pwrLp.leftMargin = dp(7);
         bar.addView(btnPower, pwrLp);
 
         return bar;
@@ -507,7 +507,7 @@ public final class MainActivity extends Activity {
             clickpadView.setVisibility(pad ? View.GONE : View.VISIBLE);
             sensSeg.setVisibility(pad ? View.VISIBLE : View.INVISIBLE);
         });
-        LinearLayout.LayoutParams modeLp = new LinearLayout.LayoutParams(0, dp(40), 1.4f);
+        LinearLayout.LayoutParams modeLp = new LinearLayout.LayoutParams(0, dp(36), 1.4f);
         modeLp.rightMargin = dp(8);
         navBar.addView(modeSeg, modeLp);
 
@@ -515,7 +515,7 @@ public final class MainActivity extends Activity {
         sensSeg.setItems(new String[]{"Fine", "Med", "Fast"}, new String[]{"52", "34", "22"}, 1, (idx, val) -> {
             touchpadView.setSwipeStepDp(Float.parseFloat(val));
         });
-        navBar.addView(sensSeg, new LinearLayout.LayoutParams(0, dp(40), 1f));
+        navBar.addView(sensSeg, new LinearLayout.LayoutParams(0, dp(36), 1f));
         page.addView(navBar, lpMatchWrap(0, 0, 0, dp(8)));
 
         // Touchpad / Clickpad Stage
@@ -544,18 +544,18 @@ public final class MainActivity extends Activity {
         // 4-col primary nav row
         LinearLayout navRow = new LinearLayout(this);
         navRow.setOrientation(LinearLayout.HORIZONTAL);
-        addGridBtn(navRow, "Back", LiquidViews.LiquidButton.ICON_BACK, "BACK", false, null, 20f, 0, false);
-        addGridBtn(navRow, "Home", LiquidViews.LiquidButton.ICON_HOME, "HOME", false, "APP_SWITCH", 20f, dp(8), false);
-        addGridBtn(navRow, "Search", LiquidViews.LiquidButton.ICON_SEARCH, "SEARCH", false, null, 20f, dp(8), false);
-        addGridBtn(navRow, "Menu", LiquidViews.LiquidButton.ICON_MENU, "MENU", false, null, 20f, dp(8), false);
-        page.addView(navRow, lpMatchHeight(dp(50), 0, 0, 0, dp(8)));
+        addGridBtn(navRow, "Back", LiquidViews.LiquidButton.ICON_BACK, "BACK", false, null, 14f, 0, false);
+        addGridBtn(navRow, "Home", LiquidViews.LiquidButton.ICON_HOME, "HOME", false, "APP_SWITCH", 14f, dp(7), false);
+        addGridBtn(navRow, "Search", LiquidViews.LiquidButton.ICON_SEARCH, "SEARCH", false, null, 14f, dp(7), false);
+        addGridBtn(navRow, "Menu", LiquidViews.LiquidButton.ICON_MENU, "MENU", false, null, 14f, dp(7), false);
+        page.addView(navRow, lpMatchHeight(dp(46), 0, 0, 0, dp(7)));
 
         // Rocker Grid (VOL | 2x2 | CH)
         LinearLayout rockerGrid = new LinearLayout(this);
         rockerGrid.setOrientation(LinearLayout.HORIZONTAL);
 
         // Volume Capsule
-        LiquidViews.LiquidCardLayout volRocker = new LiquidViews.LiquidCardLayout(this, glassEngine, 34f);
+        LiquidViews.LiquidCardLayout volRocker = new LiquidViews.LiquidCardLayout(this, glassEngine, 18f);
         volRocker.addView(makeRockerBtn("VOL", LiquidViews.LiquidButton.ICON_VOL_UP, "VOLUME_UP", true), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         volRocker.addView(makeDivider());
         volRocker.addView(makeRockerBtn("", LiquidViews.LiquidButton.ICON_VOL_MUTE, "VOLUME_MUTE", false), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.72f));
@@ -567,29 +567,29 @@ public final class MainActivity extends Activity {
         LinearLayout centerGrid = new LinearLayout(this);
         centerGrid.setOrientation(LinearLayout.VERTICAL);
         LinearLayout r1 = new LinearLayout(this);
-        addGridBtn(r1, "Input", 0, "TV_INPUT", false, null, 20f, 0, false);
+        addGridBtn(r1, "Input", 0, "TV_INPUT", false, null, 14f, 0, false);
         LiquidViews.LiquidButton typeBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        typeBtn.configure("Type", 0, 20f, false, false);
+        typeBtn.configure("Type", 0, 14f, false, false);
         typeBtn.setOnSimpleClick(() -> { doHaptic(10); switchToTab(1, true); });
         LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        tLp.leftMargin = dp(8);
+        tLp.leftMargin = dp(7);
         r1.addView(typeBtn, tLp);
         centerGrid.addView(r1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         LinearLayout r2 = new LinearLayout(this);
-        addGridBtn(r2, "Info", 0, "INFO", false, null, 20f, 0, false);
-        addGridBtn(r2, "Setup", 0, "SETTINGS", false, null, 20f, dp(8), false);
+        addGridBtn(r2, "Info", 0, "INFO", false, null, 14f, 0, false);
+        addGridBtn(r2, "Setup", 0, "SETTINGS", false, null, 14f, dp(7), false);
         LinearLayout.LayoutParams r2Lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        r2Lp.topMargin = dp(8);
+        r2Lp.topMargin = dp(7);
         centerGrid.addView(r2, r2Lp);
 
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.38f);
-        cLp.leftMargin = dp(8);
-        cLp.rightMargin = dp(8);
+        cLp.leftMargin = dp(7);
+        cLp.rightMargin = dp(7);
         rockerGrid.addView(centerGrid, cLp);
 
         // Channel Capsule
-        LiquidViews.LiquidCardLayout chRocker = new LiquidViews.LiquidCardLayout(this, glassEngine, 34f);
+        LiquidViews.LiquidCardLayout chRocker = new LiquidViews.LiquidCardLayout(this, glassEngine, 18f);
         chRocker.addView(makeRockerBtn("CH", LiquidViews.LiquidButton.ICON_CH_UP, "CHANNEL_UP", true), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         chRocker.addView(makeDivider());
         chRocker.addView(makeRockerBtn("GUIDE", 0, "GUIDE", false), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.72f));
@@ -597,7 +597,7 @@ public final class MainActivity extends Activity {
         chRocker.addView(makeRockerBtn("", LiquidViews.LiquidButton.ICON_CH_DOWN, "CHANNEL_DOWN", true), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         rockerGrid.addView(chRocker, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.76f));
 
-        page.addView(rockerGrid, lpMatchHeight(dp(140), 0, 0, 0, dp(8)));
+        page.addView(rockerGrid, lpMatchHeight(dp(128), 0, 0, 0, dp(7)));
 
         // Media Bar
         LinearLayout mediaBar = new LinearLayout(this);
@@ -608,7 +608,7 @@ public final class MainActivity extends Activity {
         addMediaBtn(mediaBar, LiquidViews.LiquidButton.ICON_FF, "MEDIA_FAST_FORWARD", true, false, 1f, dp(6));
         addMediaBtn(mediaBar, LiquidViews.LiquidButton.ICON_NEXT, "MEDIA_NEXT", false, false, 1f, dp(6));
         addMediaBtn(mediaBar, LiquidViews.LiquidButton.ICON_CC, "CAPTIONS", false, false, 0.95f, dp(6));
-        page.addView(mediaBar, lpMatchHeight(dp(46), 0, 0, 0, 0));
+        page.addView(mediaBar, lpMatchHeight(dp(42), 0, 0, 0, 0));
 
         return page;
     }
@@ -651,7 +651,7 @@ public final class MainActivity extends Activity {
         textRow.addView(tvTextInput, new LinearLayout.LayoutParams(0, dp(44), 1f));
 
         LiquidViews.LiquidButton sendBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        sendBtn.configure("Send", 0, 999f, true, false);
+        sendBtn.configure("Send", 0, 13f, true, false);
         Runnable submitAction = () -> {
             String text = tvTextInput.getText().toString();
             if (text.isEmpty() || chkLiveType.isChecked()) {
@@ -796,7 +796,7 @@ public final class MainActivity extends Activity {
         EditText appNameIn = makeEditText("App name (e.g. VLC, Stremio)");
         EditText appLinkIn = makeEditText("Package ID or URI (org.videolan.vlc)");
         LiquidViews.LiquidButton saveBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        saveBtn.configure("Save App Shortcut", 0, 999f, true, false);
+        saveBtn.configure("Save App Shortcut", 0, 13f, true, false);
         saveBtn.setOnSimpleClick(() -> {
             String n = appNameIn.getText().toString().trim();
             String l = appLinkIn.getText().toString().trim();
@@ -917,19 +917,19 @@ public final class MainActivity extends Activity {
 
         LinearLayout bgBtnRow = new LinearLayout(this);
         LiquidViews.LiquidButton pickPhotoBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        pickPhotoBtn.configure("Upload Photo", 0, 999f, true, false);
+        pickPhotoBtn.configure("Upload Photo", 0, 13f, true, false);
         pickPhotoBtn.setOnSimpleClick(this::launchImagePicker);
         bgBtnRow.addView(pickPhotoBtn, new LinearLayout.LayoutParams(0, dp(42), 1f));
 
         LiquidViews.LiquidButton customGradBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        customGradBtn.configure("Custom Gradient", 0, 999f, false, false);
+        customGradBtn.configure("Custom Gradient", 0, 13f, false, false);
         customGradBtn.setOnSimpleClick(this::showGradientDialog);
         LinearLayout.LayoutParams gLp = new LinearLayout.LayoutParams(0, dp(42), 1f);
         gLp.leftMargin = dp(8);
         bgBtnRow.addView(customGradBtn, gLp);
 
         LiquidViews.LiquidButton resetBgBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        resetBgBtn.configure("Reset", 0, 999f, false, false);
+        resetBgBtn.configure("Reset", 0, 13f, false, false);
         resetBgBtn.setOnSimpleClick(() -> {
             store.deleteUploadedBackground();
             double frostPx = "glassy".equals(store.getGlassStyle()) ? 3.0 : ("jelly".equals(store.getGlassStyle()) ? 11.0 : 8.0);
@@ -982,7 +982,7 @@ public final class MainActivity extends Activity {
         EditText mNameIn = makeEditText("New macro name");
         EditText mStepsIn = makeEditText("key:HOME, wait:400, launch:https://www.youtube.com");
         LiquidViews.LiquidButton addMacroBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        addMacroBtn.configure("Add Macro", 0, 999f, false, false);
+        addMacroBtn.configure("Add Macro", 0, 13f, false, false);
         addMacroBtn.setOnSimpleClick(() -> {
             String mn = mNameIn.getText().toString().trim();
             JSONArray steps = parseMacroSteps(mStepsIn.getText().toString().trim());
@@ -1016,12 +1016,12 @@ public final class MainActivity extends Activity {
 
         LinearLayout devBtns = new LinearLayout(this);
         LiquidViews.LiquidButton saveDevBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        saveDevBtn.configure("Save Settings", 0, 999f, true, false);
+        saveDevBtn.configure("Save Settings", 0, 13f, true, false);
         saveDevBtn.setOnSimpleClick(this::saveActiveDeviceSettings);
         devBtns.addView(saveDevBtn, new LinearLayout.LayoutParams(0, dp(42), 1f));
 
         LiquidViews.LiquidButton wolBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        wolBtn.configure("Send WOL", 0, 999f, false, false);
+        wolBtn.configure("Send WOL", 0, 13f, false, false);
         wolBtn.setOnSimpleClick(() -> triggerWol(store.getActiveHost(), cfgMacInput.getText().toString().trim()));
         LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(0, dp(42), 1f);
         wLp.leftMargin = dp(8);
@@ -1040,7 +1040,7 @@ public final class MainActivity extends Activity {
         EditText rawIn = makeEditText("e.g. TV_POWER, SLEEP, WAKEUP, 224");
         rawRow.addView(rawIn, new LinearLayout.LayoutParams(0, dp(44), 1f));
         LiquidViews.LiquidButton rawSend = new LiquidViews.LiquidButton(this, glassEngine);
-        rawSend.configure("Send", 0, 999f, false, false);
+        rawSend.configure("Send", 0, 13f, false, false);
         rawSend.setOnSimpleClick(() -> {
             String k = rawIn.getText().toString().trim();
             if (!k.isEmpty()) {
@@ -1202,7 +1202,7 @@ public final class MainActivity extends Activity {
 
                 LiquidViews.LiquidAppIconView icon = new LiquidViews.LiquidAppIconView(
                         this, glassEngine, id, link, badge, parseColorOr(color, 0xFF38BDF8));
-                LinearLayout.LayoutParams icLp = new LinearLayout.LayoutParams(dp(36), dp(36));
+                LinearLayout.LayoutParams icLp = new LinearLayout.LayoutParams(dp(32), dp(32));
                 icLp.rightMargin = dp(10);
                 tile.addView(icon, icLp);
 
@@ -1220,7 +1220,7 @@ public final class MainActivity extends Activity {
                     tile.addView(del);
                 }
 
-                LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(0, dp(56), 1f);
+                LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(0, dp(50), 1f);
                 if (c > 0) tLp.leftMargin = dp(8);
                 row.addView(tile, tLp);
             }
@@ -1262,7 +1262,7 @@ public final class MainActivity extends Activity {
             item.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             LiquidViews.LiquidButton runBtn = new LiquidViews.LiquidButton(this, glassEngine);
-            runBtn.configure("Run", 0, 999f, true, false);
+            runBtn.configure("Run", 0, 13f, true, false);
             runBtn.setOnSimpleClick(() -> {
                 doHaptic(14);
                 runMacroCmd(steps);
@@ -1379,12 +1379,12 @@ public final class MainActivity extends Activity {
         modalWifiPane.addView(makeText("DISCOVER TVS ON WI-FI", 11f, true, 0x99FFFFFF), lpMatchWrap(0, 0, 0, dp(6)));
         LinearLayout scanRow = new LinearLayout(this);
         LiquidViews.LiquidButton qScanBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        qScanBtn.configure("Quick Scan", 0, 999f, false, false);
+        qScanBtn.configure("Quick Scan", 0, 13f, false, false);
         qScanBtn.setOnSimpleClick(() -> runDiscovery(false, qScanBtn));
         scanRow.addView(qScanBtn, new LinearLayout.LayoutParams(0, dp(42), 1f));
 
         LiquidViews.LiquidButton dScanBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        dScanBtn.configure("Deep Subnet Scan", 0, 999f, false, false);
+        dScanBtn.configure("Deep Subnet Scan", 0, 13f, false, false);
         dScanBtn.setOnSimpleClick(() -> runDiscovery(true, dScanBtn));
         LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(0, dp(42), 1f);
         dLp.leftMargin = dp(8);
@@ -1400,7 +1400,7 @@ public final class MainActivity extends Activity {
         pairHostInput = makeEditText("TV IP (e.g. 192.168.0.106)");
         pairRow.addView(pairHostInput, new LinearLayout.LayoutParams(0, dp(44), 1f));
         LiquidViews.LiquidButton pairBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        pairBtn.configure("Pair", 0, 999f, true, false);
+        pairBtn.configure("Pair", 0, 13f, true, false);
         pairBtn.setOnSimpleClick(() -> {
             String h = pairHostInput.getText().toString().trim();
             if (!h.isEmpty()) startPairingFlow(h, pairBtn);
@@ -1420,14 +1420,14 @@ public final class MainActivity extends Activity {
         pinRow.addView(pairPinInput, new LinearLayout.LayoutParams(0, dp(44), 1f));
 
         LiquidViews.LiquidButton verifyBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        verifyBtn.configure("Verify", 0, 999f, true, false);
+        verifyBtn.configure("Verify", 0, 13f, true, false);
         verifyBtn.setOnSimpleClick(() -> finishPairingFlow(verifyBtn));
         LinearLayout.LayoutParams vLp = new LinearLayout.LayoutParams(dp(76), dp(44));
         vLp.leftMargin = dp(8);
         pinRow.addView(verifyBtn, vLp);
 
         LiquidViews.LiquidButton cancelPinBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        cancelPinBtn.configure("Cancel", 0, 999f, false, false);
+        cancelPinBtn.configure("Cancel", 0, 13f, false, false);
         cancelPinBtn.setOnSimpleClick(() -> hidePinBox(true));
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(dp(72), dp(44));
         cLp.leftMargin = dp(6);
@@ -1446,7 +1446,7 @@ public final class MainActivity extends Activity {
                 lpMatchWrap(0, 0, 0, dp(10)));
         LinearLayout btActions = new LinearLayout(this);
         LiquidViews.LiquidButton discBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        discBtn.configure("Make Discoverable", 0, 999f, true, false);
+        discBtn.configure("Make Discoverable", 0, 13f, true, false);
         discBtn.setOnSimpleClick(() -> {
             if (!btManager.hasPermissions() || !btManager.hasAdvertisePermission()) {
                 pendingBtDiscoverable = true;
@@ -1458,7 +1458,7 @@ public final class MainActivity extends Activity {
         btActions.addView(discBtn, new LinearLayout.LayoutParams(0, dp(42), 1f));
 
         LiquidViews.LiquidButton refBtBtn = new LiquidViews.LiquidButton(this, glassEngine);
-        refBtBtn.configure("Refresh Paired", 0, 999f, false, false);
+        refBtBtn.configure("Refresh Paired", 0, 13f, false, false);
         refBtBtn.setOnSimpleClick(() -> {
             if (!btManager.hasPermissions()) requestBtPermissions();
             else btManager.initIfPermitted();
@@ -1522,7 +1522,7 @@ public final class MainActivity extends Activity {
 
             if (!paired || tlsErr) {
                 LiquidViews.LiquidButton rp = new LiquidViews.LiquidButton(this, glassEngine);
-                rp.configure(tlsErr ? "Re-pair" : "Pair", 0, 999f, true, false);
+                rp.configure(tlsErr ? "Re-pair" : "Pair", 0, 13f, true, false);
                 rp.setOnSimpleClick(() -> {
                     pairHostInput.setText(host);
                     startPairingFlow(host, rp);
@@ -1531,7 +1531,7 @@ public final class MainActivity extends Activity {
             }
 
             LiquidViews.LiquidButton useBtn = new LiquidViews.LiquidButton(this, glassEngine);
-            useBtn.configure(isCurrent ? (isConn ? "Reconnect" : "Retry") : "Connect", 0, 999f, false, false);
+            useBtn.configure(isCurrent ? (isConn ? "Reconnect" : "Retry") : "Connect", 0, 13f, false, false);
             useBtn.setOnSimpleClick(() -> {
                 hidePinBox(true);
                 connectWifiDevice(host);
@@ -1576,7 +1576,7 @@ public final class MainActivity extends Activity {
             row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             LiquidViews.LiquidButton act = new LiquidViews.LiquidButton(this, glassEngine);
-            act.configure(paired ? "Connect" : "Pair", 0, 999f, !paired, false);
+            act.configure(paired ? "Connect" : "Pair", 0, 13f, !paired, false);
             act.setOnSimpleClick(() -> {
                 if (paired) {
                     hidePinBox(true);
@@ -1622,10 +1622,10 @@ public final class MainActivity extends Activity {
             row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             LiquidViews.LiquidButton btn = new LiquidViews.LiquidButton(this, glassEngine);
-            btn.configure(thisConn ? "Disconnect" : "Connect", 0, 999f, !thisConn, false);
+            btn.configure(thisConn ? "Disconnect" : "Connect", 0, 13f, !thisConn, false);
             btn.setOnSimpleClick(() -> {
                 btn.setEnabled(false);
-                btn.configure(thisConn ? "..." : "Wait...", 0, 999f, !thisConn, false);
+                btn.configure(thisConn ? "..." : "Wait...", 0, 13f, !thisConn, false);
                 if (thisConn) {
                     btManager.disconnect();
                     btn.setEnabled(true);
@@ -1807,7 +1807,7 @@ public final class MainActivity extends Activity {
             return;
         }
         btn.setEnabled(false);
-        btn.configure(deep ? "Scanning..." : "Searching...", 0, 999f, false, false);
+        btn.configure(deep ? "Scanning..." : "Searching...", 0, 13f, false, false);
         discoveredList.removeAllViews();
         discoveredList.addView(makeText(deep ? "Scanning local /24 subnet..." : "Searching Wi-Fi (mDNS)...", 12f, false, 0xAAFFFFFF));
         apiExecutor.execute(() -> {
@@ -1815,7 +1815,7 @@ public final class MainActivity extends Activity {
             mainHandler.post(() -> {
                 if (destroyed) return;
                 btn.setEnabled(true);
-                btn.configure(deep ? "Deep Subnet Scan" : "Quick Scan", 0, 999f, false, false);
+                btn.configure(deep ? "Deep Subnet Scan" : "Quick Scan", 0, 13f, false, false);
                 hasScannedOnce = true;
                 lastDiscovered = res;
                 renderDiscoveredDevices();
@@ -1833,14 +1833,14 @@ public final class MainActivity extends Activity {
         }
         final int myEpoch = ++pairEpoch;
         btn.setEnabled(false);
-        btn.configure("Pairing...", 0, 999f, true, false);
+        btn.configure("Pairing...", 0, 13f, true, false);
         showToast("Connecting to " + host + " for pairing...", false);
         apiExecutor.execute(() -> {
             try {
                 JSONObject res = remoteManager.startPairing(host, 6467);
                 mainHandler.post(() -> {
                     btn.setEnabled(true);
-                    btn.configure("Pair", 0, 999f, true, false);
+                    btn.configure("Pair", 0, 13f, true, false);
                     if (myEpoch != pairEpoch || connectDialog == null || !connectDialog.isShowing()) {
                         apiExecutor.execute(() -> remoteManager.cancelPairing());
                         return;
@@ -1855,7 +1855,7 @@ public final class MainActivity extends Activity {
             } catch (Exception e) {
                 mainHandler.post(() -> {
                     btn.setEnabled(true);
-                    btn.configure("Pair", 0, 999f, true, false);
+                    btn.configure("Pair", 0, 13f, true, false);
                     if (myEpoch == pairEpoch) showToast(e.getMessage(), true);
                 });
             }
@@ -1871,13 +1871,13 @@ public final class MainActivity extends Activity {
             return;
         }
         btn.setEnabled(false);
-        btn.configure("...", 0, 999f, true, false);
+        btn.configure("...", 0, 13f, true, false);
         apiExecutor.execute(() -> {
             try {
                 JSONObject res = remoteManager.finishPairing(pin, 6466, 6467, "");
                 mainHandler.post(() -> {
                     btn.setEnabled(true);
-                    btn.configure("Verify", 0, 999f, true, false);
+                    btn.configure("Verify", 0, 13f, true, false);
                     hidePinBox(false);
                     currentTransport = "wifi";
                     store.setTransport("wifi");
@@ -1889,7 +1889,7 @@ public final class MainActivity extends Activity {
             } catch (Exception e) {
                 mainHandler.post(() -> {
                     btn.setEnabled(true);
-                    btn.configure("Verify", 0, 999f, true, false);
+                    btn.configure("Verify", 0, 13f, true, false);
                     showToast(e.getMessage(), true);
                     if (e.getMessage() != null && e.getMessage().contains("No active pairing session")) {
                         hidePinBox(false);
@@ -2283,7 +2283,7 @@ public final class MainActivity extends Activity {
 
     private void addMediaBtn(LinearLayout bar, int icon, String key, boolean hold, boolean primary, float weight, int leftMargin) {
         LiquidViews.LiquidButton b = new LiquidViews.LiquidButton(this, glassEngine);
-        b.configure("", icon, 999f, primary, false);
+        b.configure("", icon, 13f, primary, false);
         bindKeyAction(b, key, hold, null);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight);
         lp.leftMargin = leftMargin;
@@ -2337,8 +2337,8 @@ public final class MainActivity extends Activity {
     }
 
     private LiquidViews.LiquidCardLayout makeCard() {
-        LiquidViews.LiquidCardLayout c = new LiquidViews.LiquidCardLayout(this, glassEngine, 22f);
-        c.setPadding(dp(14), dp(14), dp(14), dp(14));
+        LiquidViews.LiquidCardLayout c = new LiquidViews.LiquidCardLayout(this, glassEngine, 18f);
+        c.setPadding(dp(12), dp(12), dp(12), dp(12));
         return c;
     }
 
@@ -2391,9 +2391,14 @@ public final class MainActivity extends Activity {
         et.setHint(hint);
         et.setHintTextColor(0x7AFFFFFF);
         et.setTextColor(0xFFF5F5F7);
-        et.setTextSize(13.5f);
-        et.setPadding(dp(14), dp(8), dp(14), dp(8));
-        et.setBackground(pillDrawable(0x55080D18, 0x38FFFFFF));
+        et.setTextSize(13f);
+        et.setPadding(dp(12), dp(7), dp(12), dp(7));
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setCornerRadius(dp(12));
+        d.setColor(0x55080D18);
+        d.setStroke(dp(1), 0x38FFFFFF);
+        et.setBackground(d);
         return et;
     }
 
@@ -2428,7 +2433,7 @@ public final class MainActivity extends Activity {
     private GradientDrawable pillDrawable(int fill, int stroke) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.RECTANGLE);
-        d.setCornerRadius(dp(999));
+        d.setCornerRadius(dp(12));
         d.setColor(fill);
         d.setStroke(dp(1), stroke);
         return d;
