@@ -55,12 +55,12 @@
     textMode: "ime",
     swipeStepPx: 38,
     pendingPairHost: "",
-    mtStyle: localStorage.getItem("mt_glass_style") || "meetube",
+    mtStyle: ((s) => (s === "glassy" || s === "jelly" ? s : "frosted"))(localStorage.getItem("mt_glass_style")),
     mtBloom: localStorage.getItem("mt_nav_bloom") || "white",
   };
 
-  // MeeTube GlassView.noise() (seed 7, 96x96 ~4% tactile glass grain)
-  function initMeeTubeGrain() {
+  // Tactile 96x96 ~4% glass grain texture
+  function initGlassGrain() {
     try {
       const size = 96;
       const canvas = document.createElement("canvas");
@@ -83,7 +83,7 @@
     } catch (_) {}
   }
 
-  // Exact closed-form damped harmonic spring ported from MeeTube Motion.Spring
+  // Closed-form damped harmonic spring
   class MtSpring {
     constructor(from, to, velocity, stiffness, dampingRatio, precision = 0.002) {
       this.from = from;
@@ -321,18 +321,19 @@
     navLensState: { animId: 0, jiggleId: 0, popId: 0, barScale: 1, dragging: false },
   };
 
-  function applyMeeTubeStyle(style, bloom, updateFrost = false) {
-    state.mtStyle = style || "meetube";
+  function applyGlassStyle(style, bloom, updateFrost = false) {
+    const norm = style === "glassy" || style === "jelly" ? style : "frosted";
+    state.mtStyle = norm;
     state.mtBloom = bloom || "white";
     localStorage.setItem("mt_glass_style", state.mtStyle);
     localStorage.setItem("mt_nav_bloom", state.mtBloom);
 
-    document.body.classList.remove("mt-style-meetube", "mt-style-glassy", "mt-style-jelly");
+    document.body.classList.remove("mt-style-frosted", "mt-style-meetube", "mt-style-glassy", "mt-style-jelly");
     document.body.classList.add(`mt-style-${state.mtStyle}`);
 
     const tabbar = $(".tabbar");
     if (tabbar) {
-      tabbar.classList.remove("style-meetube", "style-glassy", "style-jelly");
+      tabbar.classList.remove("style-frosted", "style-meetube", "style-glassy", "style-jelly");
       tabbar.classList.add(`style-${state.mtStyle}`);
     }
 
@@ -345,7 +346,7 @@
     const badge = $("#mt-style-badge");
     if (badge) {
       badge.textContent =
-        state.mtStyle === "glassy" ? "Glassy" : state.mtStyle === "jelly" ? "Minimal Jelly" : "MeeTube";
+        state.mtStyle === "glassy" ? "Glassy" : state.mtStyle === "jelly" ? "Minimal Jelly" : "Frosted";
     }
 
     $$("#mt-style-seg .seg-btn").forEach((b) => {
@@ -996,7 +997,7 @@
     });
   }
 
-  // ---------- Tabs & Navigation Mode (MeeTube GlassNavBar + NavLens + NavBloom) ----------
+  // ---------- Tabs & Navigation Mode (GlassNavBar + NavLens + NavBloom) ----------
   function bindTabs() {
     const tabbarWrap = $("#tabbar-wrap");
     const tabbar = $(".tabbar");
@@ -2009,13 +2010,13 @@
     $$("#mt-style-seg .seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         haptic(12);
-        applyMeeTubeStyle(btn.dataset.mtStyle, state.mtBloom, true);
+        applyGlassStyle(btn.dataset.mtStyle, state.mtBloom, true);
       });
     });
     $$("#mt-bloom-seg .seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         haptic(10);
-        applyMeeTubeStyle(state.mtStyle, btn.dataset.mtBloom, false);
+        applyGlassStyle(state.mtStyle, btn.dataset.mtBloom, false);
       });
     });
   }
@@ -2435,7 +2436,7 @@
   }
 
   // Init
-  initMeeTubeGrain();
+  initGlassGrain();
   bindTabs();
   bindKeyButtons();
   bindTouchpad();
@@ -2445,7 +2446,7 @@
   upgradeGlassSwitches();
   upgradeGlassSliders();
   bindGlassPress();
-  applyMeeTubeStyle(state.mtStyle, state.mtBloom, false);
+  applyGlassStyle(state.mtStyle, state.mtBloom, false);
   applyIrBrand(state.ir.brand);
   syncAllSliders(false);
   window.addEventListener("resize", () => {
